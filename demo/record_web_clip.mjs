@@ -78,20 +78,34 @@ async function main() {
   );
   await waitFrames(page, 4);
 
-  // 01 HOME
+  // 01 HOME (snappy scroll, generous reading pause on hero)
   await setCaption(page, '01 HOME', 'Kroma Coffee specialty roastery and cafe');
-  await smoothPause(recorder, S(2400));
+  await smoothPause(recorder, S(1600));
   await recorder.saveStill('web-01-home');
-  await scrollFullPage(page, recorder, { downMs: S(3400), bottomPause: S(1200), returnTop: false });
+  await scrollFullPage(page, recorder, { downMs: S(1150), bottomPause: S(260), returnTop: false });
 
-  // 02 MENU
+  // 02 MENU (snappy scroll + live search interaction on landscape)
   await cinematicNavLoop(page, recorder, 'menu', '02 MENU', 'Explore espresso signatures and seasonal drinks', async () => {
     await recorder.saveStill('web-02a-zoom-menu');
   });
   await page.locator('[data-page="menu"]').waitFor({ state: 'visible' });
-  await smoothPause(recorder, S(1800));
+  await smoothPause(recorder, S(900));
   await recorder.saveStill('web-02-menu');
-  await scrollFullPage(page, recorder, { downMs: S(3600), bottomPause: S(1000), returnTop: false });
+  if (IS_LONG) {
+    await setCaption(page, '02 SEARCH', 'Filter drinks in real time via search input');
+    await zoomIn(page, recorder, '[data-testid="menu-search"]', 1.85, 620, 0.36, 'left');
+    const searchInput = page.locator('[data-testid="menu-search"]');
+    await searchInput.evaluate((el) => el.focus());
+    for (const ch of 'latte') {
+      await searchInput.press(ch);
+      await smoothPause(recorder, 120);
+    }
+    await smoothPause(recorder, 850);
+    await page.getByRole('button', { name: 'Clear search' }).evaluate((el) => el.click());
+    await smoothPause(recorder, 350);
+    await zoomOut(page, recorder, 560);
+  }
+  await scrollFullPage(page, recorder, { downMs: S(1150), bottomPause: S(240), returnTop: false });
 
   // 03 CUSTOMIZE
   await setCaption(page, '03 CUSTOMIZE', 'Customize Obsidian Flat White with live price calculation');
@@ -145,36 +159,50 @@ async function main() {
   await page.getByRole('button', { name: 'Continue browsing' }).evaluate((el) => el.click());
   await smoothPause(recorder, S(900));
 
-  // 06 ROASTS
+  // 06 ROASTS (snappy scroll)
   await cinematicNavLoop(page, recorder, 'roasts', '06 ROASTS', 'Single-origin whole bean roasts catalog');
   await page.locator('[data-page="roasts"]').waitFor({ state: 'visible' });
-  await smoothPause(recorder, S(1600));
+  await smoothPause(recorder, S(1100));
   await recorder.saveStill('web-06-roasts');
-  await scrollFullPage(page, recorder, { downMs: S(3200), bottomPause: S(1000), returnTop: false });
+  await scrollFullPage(page, recorder, { downMs: S(1050), bottomPause: S(240), returnTop: false });
 
-  // 07 LOCATIONS
+  // 07 LOCATIONS (snappy scroll + reservation demo)
   await cinematicNavLoop(page, recorder, 'locations', '07 LOCATIONS', 'Reserve a cafe table across flagship spaces');
   await page.locator('[data-page="locations"]').waitFor({ state: 'visible' });
-  await smoothPause(recorder, S(1400));
-  await scrollFullPage(page, recorder, { downMs: S(2800), bottomPause: S(900), returnTop: false });
+  await smoothPause(recorder, S(950));
+  await scrollFullPage(page, recorder, { downMs: S(980), bottomPause: S(220), returnTop: false });
   await page.locator('[data-testid="reserve-name-input"]').evaluate((el) => {
     el.scrollIntoView({ behavior: 'instant', block: 'center' });
   });
   await waitFrames(page, 2);
   await page.locator('[data-testid="reserve-name-input"]').fill('Samira Chen');
-  await smoothPause(recorder, S(600));
+  await smoothPause(recorder, S(500));
   await clickWithRipple(page, recorder, '[data-testid="reserve-submit-btn"]');
   await page.locator('[data-testid="reservation-confirmed"]').waitFor({ state: 'visible' });
-  await smoothPause(recorder, S(2200));
+  await smoothPause(recorder, S(1400));
   await recorder.saveStill('web-07-locations');
 
-  // 08 ABOUT
+  // 08 ABOUT -> snappy scroll + Closing transition: About hero [image1] -> Cart button [image2] -> pan left to Brand logo [image3]
   await cinematicNavLoop(page, recorder, 'about', '08 ABOUT', 'Closing the tour with the studio story');
   await page.locator('[data-page="about"]').waitFor({ state: 'visible' });
-  await smoothPause(recorder, S(1400));
-  await scrollFullPage(page, recorder, { downMs: S(3000), bottomPause: S(1000), upMs: S(480), returnTop: true });
+  await smoothPause(recorder, S(900));
+  await scrollFullPage(page, recorder, { downMs: S(950), bottomPause: S(220), upMs: S(380), returnTop: true });
   await clearCaption(page);
-  await smoothPause(recorder, S(1500));
+
+  // [image1]: zoom in on About hero card ("Built around calm spaces and transparent sourcing.")
+  await zoomIn(page, recorder, '[data-page="about"] > section', IS_LONG ? 1.55 : 1.28, S(850), 0.42, 'center');
+  await smoothPause(recorder, S(900));
+  await recorder.saveStill('web-08-transition-about-hero');
+
+  // [image2]: zoom in on Cart 0 button (top right of navbar)
+  await zoomIn(page, recorder, '[data-nav-target="cart"]', IS_LONG ? 2.85 : 2.15, S(780), 0.5, 'center');
+  await smoothPause(recorder, S(650));
+  await recorder.saveStill('web-09-transition-cart');
+
+  // [image3]: smooth pan LEFT across navbar to Kroma Coffee brand logo (top left)
+  await zoomIn(page, recorder, '[data-nav-target="brand"]', IS_LONG ? 2.85 : 2.15, S(1100), 0.5, 'center');
+  await smoothPause(recorder, S(550));
+  await recorder.saveStill('web-10-transition-brand');
 
   await browser.close();
   const s = recorder.stats();

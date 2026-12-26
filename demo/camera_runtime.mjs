@@ -535,6 +535,32 @@ export const CAMERA_INIT_SCRIPT = () => {
       moveCursor(halfW + (screenX - halfW) * 0.88, halfH + (screenY - halfH) * 0.88, Math.max(300, durationMs - 80));
       return { x: screenX, y: screenY };
     },
+    snapToElement(selector, scale = 1.9, verticalBias = 0.46, anchorX = 'center') {
+      ensureStage();
+      const el = document.querySelector(selector);
+      if (!el) return null;
+      const zoomPlane = getZoomPlane();
+      const vw = zoomPlane ? zoomPlane.clientWidth || getVW() : getVW();
+      const vh = zoomPlane ? zoomPlane.clientHeight || getVH() : getVH();
+      const box = measureLocalRect(el);
+      const cx =
+        anchorX === 'left'
+          ? box.left + Math.min(180, box.width * 0.25)
+          : anchorX === 'right'
+            ? box.left + box.width - Math.min(180, box.width * 0.25)
+            : box.left + box.width / 2;
+      const cy = box.top + box.height / 2;
+      const targetScreenX = anchorX === 'left' ? vw * 0.34 : vw * 0.5;
+      const tx = clamp(targetScreenX - cx * scale, vw - vw * scale, 0);
+      const ty = clamp(vh * verticalBias - cy * scale, vh - vh * scale, 0);
+      cam = { rigScale: 1, rx: 0, ry: 0, rz: 0, rigX: 0, rigY: 0, screenScale: scale, tx, ty };
+      anim = null;
+      const screenX = clamp(cx * scale + tx, 60, vw - 60);
+      const screenY = clamp(cy * scale + ty, 60, vh - 60);
+      cursor = { x: screenX, y: screenY };
+      cursorAnim = null;
+      return { x: screenX, y: screenY };
+    },
     setRestPose(opts = {}, snap = false) {
       restPose = { ...restPose, ...opts };
       if (snap) {

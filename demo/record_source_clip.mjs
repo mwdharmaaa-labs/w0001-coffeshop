@@ -30,6 +30,13 @@ const VIDEO_FPS = Number(process.env.VIDEO_FPS || 30);
 
 const ALL_SPECS = [
   {
+    path: 'src/app/router.tsx',
+    startLine: 9,
+    endLine: 24,
+    viewStartLine: 1,
+    viewEndLine: 24,
+  },
+  {
     path: 'src/features/cart/cart_math.ts',
     startLine: 21,
     endLine: 29,
@@ -42,13 +49,6 @@ const ALL_SPECS = [
     endLine: 84,
     viewStartLine: 66,
     viewEndLine: 92,
-  },
-  {
-    path: 'src/app/router.tsx',
-    startLine: 9,
-    endLine: 24,
-    viewStartLine: 1,
-    viewEndLine: 24,
   },
   {
     path: 'src/features/menu/components/customize_modal.tsx',
@@ -65,16 +65,30 @@ const ALL_SPECS = [
     viewEndLine: 30,
   },
   {
+    path: 'src/features/cart/components/cart_summary.tsx',
+    startLine: 28,
+    endLine: 44,
+    viewStartLine: 20,
+    viewEndLine: 55,
+  },
+  {
     path: 'src/features/locations/components/reservation_card.tsx',
     startLine: 35,
     endLine: 48,
     viewStartLine: 28,
     viewEndLine: 52,
   },
+  {
+    path: 'src/features/home/components/home_newsletter.tsx',
+    startLine: 14,
+    endLine: 24,
+    viewStartLine: 9,
+    viewEndLine: 32,
+  },
 ];
 
-// 6 crucial modules for >=3 min landscape (yt/devto); 3 core modules for >=1 min portrait (ig/tiktok).
-const EXCERPT_SPECS = IS_LONG ? ALL_SPECS : ALL_SPECS.slice(0, 3);
+// 8 crucial modules for >=3 min landscape (yt/devto); 4 core modules for >=1 min portrait (ig/tiktok).
+const EXCERPT_SPECS = IS_LONG ? ALL_SPECS : ALL_SPECS.slice(0, 4);
 
 async function main() {
   const excerpts = [];
@@ -110,58 +124,64 @@ async function main() {
 
   await page.goto(STAGE_URL, { waitUntil: 'domcontentloaded' });
   await page.evaluate(
-    ({ items, x, y }) => {
+    ({ items, isLong }) => {
       window.__lensCam.init();
       window.__lensCam.setRestPose({ rigScale: 1, rx: 0, ry: 0, rz: 0, rigX: 0, rigY: 0, screenScale: 1, tx: 0, ty: 0 }, true);
-      window.__lensCam.moveCursor(x, y, 0);
       window.__sourceStage.loadExcerpts(items);
       window.__sourceStage.openExcerpt(items[0], 0);
+      // [image4]: open ALREADY zoomed in directly onto router.tsx TSX for a razor-sharp match-cut from brand logo
+      window.__lensCam.snapToElement(
+        `[data-source-file="${items[0].path}"]`,
+        isLong ? 3.2 : 2.35,
+        isLong ? 0.5 : 0.5,
+        isLong ? 'left' : 'center',
+      );
     },
-    { items: excerpts, x: VIEW_W / 2, y: VIEW_H / 2 },
+    { items: excerpts, isLong: IS_LONG },
   );
   await waitFrames(page, 4);
 
-  // Clean landing shot of minimal Explorer + code frame
-  await smoothPause(recorder, IS_LONG ? 2200 : 1200);
+  // Hold briefly on [image4] (router.tsx TSX), then zoom OUT to reveal full Explorer + source code
+  await smoothPause(recorder, IS_LONG ? 900 : 500);
+  await recorder.saveStill('src-00-transition-router-name');
+  await zoomOut(page, recorder, IS_LONG ? 1050 : 620);
+  await smoothPause(recorder, IS_LONG ? 750 : 400);
   await recorder.saveStill('src-01-typeshi-overview');
 
   for (let i = 0; i < excerpts.length; i += 1) {
     const item = excerpts[i];
     const focusSel = `[data-line-num="${Math.floor((item.startLine + item.endLine) / 2)}"]`;
 
-    if (i > 0) {
-      await zoomIn(
-        page,
-        recorder,
-        `[data-source-file="${item.path}"]`,
-        IS_LONG ? 1.65 : 1.35,
-        IS_LONG ? 900 : 520,
-        IS_LONG ? 0.36 : 0.16,
-        IS_LONG ? 'left' : 'center',
-      );
-      await clickWithRipple(page, recorder, `[data-source-file="${item.path}"]`, IS_LONG ? 'left' : 'center', true);
-      await page.evaluate((ex) => window.__sourceStage.openExcerpt(ex, 0), item);
-      await zoomOut(page, recorder, IS_LONG ? 850 : 480);
-      await smoothPause(recorder, IS_LONG ? 900 : 400);
-    }
+    // Zoom in again to the filename in Explorer, ripple click, then open its source code
+    await zoomIn(
+      page,
+      recorder,
+      `[data-source-file="${item.path}"]`,
+      IS_LONG ? 2.2 : 1.7,
+      IS_LONG ? 780 : 480,
+      IS_LONG ? 0.42 : 0.16,
+      IS_LONG ? 'left' : 'center',
+    );
+    await clickWithRipple(page, recorder, `[data-source-file="${item.path}"]`, IS_LONG ? 'left' : 'center', true);
+    await page.evaluate((ex) => window.__sourceStage.openExcerpt(ex, 0), item);
 
-    // Smooth flat zoom-in directly onto the crucial highlighted block while typing
-    await zoomIn(page, recorder, focusSel, IS_LONG ? 1.42 : 1.18, IS_LONG ? 950 : 560, 0.52, 'center');
-    const typingMs = IS_LONG ? 11500 : 5200;
-    const holdMs = IS_LONG ? 3000 : 1400;
+    // Smooth zoom directly onto the crucial highlighted code block while typing
+    await zoomIn(page, recorder, focusSel, IS_LONG ? 1.42 : 1.18, IS_LONG ? 780 : 520, 0.52, 'center');
+    const typingMs = IS_LONG ? 9800 : 4800;
+    const holdMs = IS_LONG ? 2200 : 1100;
     await page.evaluate((dur) => window.__sourceStage.startTyping(dur), typingMs);
     await smoothPause(recorder, typingMs + holdMs);
 
-    if (i === 0) await recorder.saveStill('src-02-pricing-zoom');
-    if (i === 1) await recorder.saveStill('src-03-promo-zoom');
-    if (i === 2) await recorder.saveStill('src-04-router-zoom');
+    if (i === 0) await recorder.saveStill('src-02-router-zoom');
+    if (i === 1) await recorder.saveStill('src-03-pricing-zoom');
+    if (i === 2) await recorder.saveStill('src-04-promo-zoom');
 
-    await zoomOut(page, recorder, IS_LONG ? 900 : 520);
-    await smoothPause(recorder, IS_LONG ? 1200 : 500);
+    await zoomOut(page, recorder, IS_LONG ? 850 : 500);
+    await smoothPause(recorder, IS_LONG ? 900 : 420);
   }
 
   await clearCaption(page);
-  await smoothPause(recorder, IS_LONG ? 2000 : 900);
+  await smoothPause(recorder, IS_LONG ? 1400 : 700);
 
   await browser.close();
   const s = recorder.stats();
