@@ -93,7 +93,7 @@ async function main() {
   await setCaption(page, '01 HOME', 'Kroma Coffee specialty roastery and cafe');
   await smoothPause(1100);
   markStill('web-01-home');
-  await scrollFullPage(page, { downMs: 1400, stepPause: 420, upMs: 650, returnTop: true });
+  await scrollFullPage(page, { downMs: 1450, bottomPause: 180, upMs: 280, returnTop: true });
 
   // Menu navigation + full-page scroll review
   await cinematicNavLoop(page, 'menu', '02 MENU', 'Smooth push-in on Menu tab, click, and glide back', () => {
@@ -102,7 +102,7 @@ async function main() {
   await page.locator('[data-page="menu"]').waitFor({ state: 'visible' });
   await smoothPause(650);
   markStill('web-02-menu');
-  await scrollFullPage(page, { downMs: 1500, stepPause: 420, upMs: 600, returnTop: true });
+  await scrollFullPage(page, { downMs: 1550, bottomPause: 180, upMs: 280, returnTop: true });
 
   // Customize drink flow
   await setCaption(page, '03 CUSTOMIZE', 'Focusing on Obsidian Flat White customize control');
@@ -152,13 +152,13 @@ async function main() {
   await page.locator('[data-page="roasts"]').waitFor({ state: 'visible' });
   await smoothPause(650);
   markStill('web-06-roasts');
-  await scrollFullPage(page, { downMs: 1400, stepPause: 420, upMs: 600, returnTop: true });
+  await scrollFullPage(page, { downMs: 1450, bottomPause: 180, upMs: 280, returnTop: true });
 
   // Locations tab + full-page scroll review + quick reservation
   await cinematicNavLoop(page, 'locations', '07 LOCATIONS', 'Reserve a cafe table across flagship spaces');
   await page.locator('[data-page="locations"]').waitFor({ state: 'visible' });
   await smoothPause(600);
-  await scrollFullPage(page, { downMs: 1300, stepPause: 400, upMs: 600, returnTop: false });
+  await scrollFullPage(page, { downMs: 1350, bottomPause: 180, upMs: 280, returnTop: false });
   await page.locator('[data-testid="reserve-name-input"]').evaluate((el) => {
     el.scrollIntoView({ behavior: 'instant', block: 'center' });
   });
@@ -173,7 +173,7 @@ async function main() {
   await cinematicNavLoop(page, 'about', '08 ABOUT', 'Closing the tour with the studio story');
   await page.locator('[data-page="about"]').waitFor({ state: 'visible' });
   await smoothPause(650);
-  await scrollFullPage(page, { downMs: 1400, stepPause: 420, upMs: 650, returnTop: true });
+  await scrollFullPage(page, { downMs: 1450, bottomPause: 180, upMs: 280, returnTop: true });
   await clearCaption(page);
   await smoothPause(800);
 

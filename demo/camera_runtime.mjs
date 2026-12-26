@@ -450,7 +450,7 @@ export const CAMERA_INIT_SCRIPT = () => {
       const clientHeight = host ? host.clientHeight : window.innerHeight;
       return { scrollHeight, clientHeight, maxScroll: Math.max(0, scrollHeight - clientHeight) };
     },
-    smoothScrollTo(targetY, durationMs = 1100) {
+    smoothScrollTo(targetY, durationMs = 1100, ease = 'inout') {
       const host = getScrollHost();
       const startY = host ? host.scrollTop : window.scrollY;
       const maxY = host
@@ -458,12 +458,13 @@ export const CAMERA_INIT_SCRIPT = () => {
         : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const destY = clamp(targetY, 0, maxY);
       if (Math.abs(destY - startY) < 4) return Promise.resolve(destY);
+      const easeSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
       return new Promise((resolve) => {
         const start = performance.now();
         const dur = Math.max(80, durationMs);
         const step = (now) => {
           const p = clamp((now - start) / dur, 0, 1);
-          const e = easeInOutCubic(p);
+          const e = ease === 'out' ? easeOutExpo(p) : ease === 'sine' ? easeSine(p) : easeInOutCubic(p);
           const nextY = startY + (destY - startY) * e;
           if (host) host.scrollTop = nextY;
           else window.scrollTo({ top: nextY, behavior: 'instant' });

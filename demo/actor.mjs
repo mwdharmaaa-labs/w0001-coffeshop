@@ -75,27 +75,22 @@ export async function smoothPause(ms) {
   await wait(ms);
 }
 
-export async function scrollFullPage(page, { stepPause = 380, downMs = 1200, upMs = 700, returnTop = true } = {}) {
+export async function scrollFullPage(page, { bottomPause = 200, downMs = 1350, upMs = 280, returnTop = true } = {}) {
   const { maxScroll } = await page.evaluate(() => window.__lensCam.getScrollMetrics());
   if (maxScroll < 40) return;
 
-  // Step through midpoints so long pages show every band clearly.
-  const stops = maxScroll > 900 ? [Math.round(maxScroll * 0.5), maxScroll] : [maxScroll];
-  let prev = 0;
-  for (const y of stops) {
-    const legMs = Math.round(downMs * ((y - prev) / maxScroll));
-    await page.evaluate(({ dest, dur }) => window.__lensCam.smoothScrollTo(dest, dur), {
-      dest: y,
-      dur: Math.max(550, legMs),
-    });
-    await waitFrames(page, 2);
-    await wait(stepPause);
-    prev = y;
-  }
+  // Single continuous glide from top to bottom with zero mid-page stops.
+  await page.evaluate(({ dest, dur }) => window.__lensCam.smoothScrollTo(dest, dur, 'sine'), {
+    dest: maxScroll,
+    dur: Math.max(700, downMs),
+  });
+  await waitFrames(page, 2);
+  if (bottomPause > 0) await wait(bottomPause);
 
+  // Fast, snappy whip back to the top when returning to click navigation.
   if (returnTop) {
-    await page.evaluate((dur) => window.__lensCam.smoothScrollTo(0, dur), upMs);
+    await page.evaluate((dur) => window.__lensCam.smoothScrollTo(0, dur, 'out'), upMs);
     await waitFrames(page, 2);
-    await wait(240);
+    await wait(60);
   }
 }
