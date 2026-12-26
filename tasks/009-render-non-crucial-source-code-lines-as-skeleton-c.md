@@ -2,7 +2,7 @@
 id: "009"
 title: "Render non-crucial source code lines as skeleton context in Clip 2"
 type: "feat"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-26"
 updated_at: "2026-12-26"
 ---
