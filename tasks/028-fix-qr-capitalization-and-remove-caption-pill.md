@@ -2,7 +2,7 @@
 id: "028"
 title: "Fix QR capitalization and remove caption pill"
 type: "fix"
-status: "todo"
+status: "done"
 created_at: "2026-12-26"
 updated_at: "2026-12-26"
 ---
