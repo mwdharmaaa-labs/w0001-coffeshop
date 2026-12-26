@@ -244,6 +244,9 @@
         background: #f5f5f5;
         border-radius: 1px;
       }
+      .caret.caret-hidden {
+        background: transparent;
+      }
     </style>
   </head>
   <body data-cinema-mode="source">
@@ -390,13 +393,33 @@
           this._renderAt(this._typedChars, true);
         },
 
-        startTyping(durationMs = 2000) {
+        startTyping(durationMs = 2000, followScale = 0) {
+          this._followScale = followScale;
           this._typingAnim = {
             start: performance.now(),
             duration: Math.max(100, durationMs),
             from: 0,
             to: this._totalChars,
           };
+          this._updateCameraFollow(true);
+        },
+
+        _updateCameraFollow(snap = false) {
+          if (!this._followScale || !window.__lensCam) return;
+          const caretEl = document.querySelector('#code-frame .caret');
+          const zoomPlane = document.getElementById('source-screen-zoom');
+          if (!caretEl || !zoomPlane) return;
+          let x = 0;
+          let y = 0;
+          let node = caretEl;
+          while (node && node !== zoomPlane) {
+            x += node.offsetLeft || 0;
+            y += node.offsetTop || 0;
+            node = node.offsetParent;
+          }
+          x += (caretEl.offsetWidth || 2) / 2;
+          y += (caretEl.offsetHeight || 20) / 2;
+          window.__lensCam.followLocalPoint(x, y, this._followScale, snap ? 0.35 : 0.22);
         },
 
         _startBlinkLoop() {
@@ -411,6 +434,9 @@
             }
             const blinkOn = Math.floor(now / 420) % 2 === 0;
             this._renderAt(this._typedChars, blinkOn);
+            if (this._typingAnim && this._followScale) {
+              this._updateCameraFollow(false);
+            }
             window.requestAnimationFrame(tick);
           };
           window.requestAnimationFrame(tick);
@@ -433,7 +459,9 @@
             } else {
               const typed = entry.text.slice(0, localChars);
               const pending = entry.text.slice(localChars);
-              const caret = isCurrent && blinkOn ? '<span class="caret"></span>' : '';
+              const caret = isCurrent
+                ? `<span class="caret${blinkOn ? '' : ' caret-hidden'}"></span>`
+                : '';
               entry.el.innerHTML = `${highlightLine(typed)}${caret}${pending ? `<span class="tok-pending">${escapeHtml(pending)}</span>` : ''}`;
             }
           }

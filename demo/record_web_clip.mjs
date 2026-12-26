@@ -145,19 +145,38 @@ async function main() {
   await smoothPause(recorder, S(2400));
   await recorder.saveStill('web-04-cart-promo');
 
-  // 05 CHECKOUT
+  // 05 CHECKOUT: stay zoomed cleanly into checkout form [image2], then frame full receipt drawer [image1]
   await clickWithRipple(page, recorder, '[data-testid="proceed-checkout-btn"]');
-  await zoomOut(page, recorder, S(850));
-  await smoothPause(recorder, S(800));
+  await smoothPause(recorder, S(400));
+  await zoomIn(
+    page,
+    recorder,
+    '[data-testid="checkout-name-input"]',
+    IS_LONG ? 2.1 : 1.75,
+    S(680),
+    IS_LONG ? 0.56 : 0.68,
+    IS_LONG ? 'right' : 'center',
+  );
   await page.locator('[data-testid="checkout-name-input"]').fill('Alex Rivera');
-  await smoothPause(recorder, S(700));
+  await smoothPause(recorder, S(650));
+  await recorder.saveStill('web-05a-checkout-form');
   await clickWithRipple(page, recorder, '[data-testid="confirm-order-btn"]');
   await page.locator('[data-testid="order-receipt"]').waitFor({ state: 'visible' });
   await setCaption(page, '05 CHECKOUT', 'Order confirmed with unique receipt ID');
-  await smoothPause(recorder, S(2600));
+  await zoomIn(
+    page,
+    recorder,
+    '[data-testid="cart-drawer"]',
+    IS_LONG ? 1.15 : 1.95,
+    S(680),
+    0.48,
+    IS_LONG ? 'right' : 'center',
+  );
+  await smoothPause(recorder, S(2400));
   await recorder.saveStill('web-05-receipt');
+  await zoomOut(page, recorder, S(620));
   await page.getByRole('button', { name: 'Continue browsing' }).evaluate((el) => el.click());
-  await smoothPause(recorder, S(900));
+  await smoothPause(recorder, S(700));
 
   // 06 ROASTS (snappy scroll)
   await cinematicNavLoop(page, recorder, 'roasts', '06 ROASTS', 'Single-origin whole bean roasts catalog');

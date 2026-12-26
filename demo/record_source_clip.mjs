@@ -150,34 +150,42 @@ async function main() {
 
   for (let i = 0; i < excerpts.length; i += 1) {
     const item = excerpts[i];
-    const focusSel = `[data-line-num="${Math.floor((item.startLine + item.endLine) / 2)}"]`;
 
-    // Deep macro zoom onto the filename in Explorer, ripple click, then open its source code
-    await zoomIn(
-      page,
-      recorder,
-      `[data-source-file="${item.path}"]`,
-      IS_LONG ? 4.6 : 3.6,
-      IS_LONG ? 780 : 480,
-      IS_LONG ? 0.44 : 0.25,
-      IS_LONG ? 'left' : 'center',
-    );
-    await clickWithRipple(page, recorder, `[data-source-file="${item.path}"]`, IS_LONG ? 'left' : 'center', true);
-    await page.evaluate((ex) => window.__sourceStage.openExcerpt(ex, 0), item);
+    // 1. Zoom in deep onto the filename in Explorer + ripple click (skip zoom-in on i=0 since we already match-cut there)
+    if (i > 0) {
+      await zoomIn(
+        page,
+        recorder,
+        `[data-source-file="${item.path}"]`,
+        IS_LONG ? 4.6 : 3.6,
+        IS_LONG ? 720 : 460,
+        IS_LONG ? 0.44 : 0.25,
+        IS_LONG ? 'left' : 'center',
+      );
+      await clickWithRipple(page, recorder, `[data-source-file="${item.path}"]`, IS_LONG ? 'left' : 'center', true);
+      await page.evaluate((ex) => window.__sourceStage.openExcerpt(ex, 0), item);
 
-    // Smooth zoom directly onto the crucial highlighted code block while typing
-    await zoomIn(page, recorder, focusSel, IS_LONG ? 1.48 : 1.22, IS_LONG ? 780 : 520, 0.52, 'center');
-    const typingMs = IS_LONG ? 9800 : 4800;
-    const holdMs = IS_LONG ? 2200 : 1100;
-    await page.evaluate((dur) => window.__sourceStage.startTyping(dur), typingMs);
-    await smoothPause(recorder, typingMs + holdMs);
+      // 2. Zoom out so everything (Explorer + full code frame) is clearly visible
+      await zoomOut(page, recorder, IS_LONG ? 760 : 480);
+      await smoothPause(recorder, IS_LONG ? 650 : 380);
+    }
 
+    // 3. Zoom in to typing scale [image3] with live caret-follow keeping active typed letter dead-center
+    const followScale = IS_LONG ? 2.15 : 1.85;
+    const typingMs = IS_LONG ? 11400 : 4800;
+    const holdMs = IS_LONG ? 2200 : 1000;
+    await page.evaluate(({ dur, fs }) => window.__sourceStage.startTyping(dur, fs), {
+      dur: typingMs,
+      fs: followScale,
+    });
+    await smoothPause(recorder, typingMs * 0.45);
     if (i === 0) await recorder.saveStill('src-02-router-zoom');
     if (i === 1) await recorder.saveStill('src-03-pricing-zoom');
     if (i === 2) await recorder.saveStill('src-04-promo-zoom');
+    await smoothPause(recorder, typingMs * 0.55 + holdMs);
 
-    await zoomOut(page, recorder, IS_LONG ? 850 : 500);
-    await smoothPause(recorder, IS_LONG ? 900 : 420);
+    await zoomOut(page, recorder, IS_LONG ? 780 : 480);
+    await smoothPause(recorder, IS_LONG ? 650 : 360);
   }
 
   await clearCaption(page);

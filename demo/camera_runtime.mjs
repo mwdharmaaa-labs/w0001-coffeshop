@@ -34,6 +34,7 @@ export const CAMERA_INIT_SCRIPT = () => {
   let ripples = [];
   let captionState = { visible: false, opacity: 0, yOffset: 10, targetOpacity: 0, targetY: 10 };
   let vignetteOpacity = 0;
+  let followTarget = null;
 
   const ensureStage = () => {
     if (document.getElementById('lens-overlay-root')) return;
@@ -336,6 +337,18 @@ export const CAMERA_INIT_SCRIPT = () => {
         cam[k] = anim.from[k] + (anim.to[k] - anim.from[k]) * e;
       }
       if (p >= 1) anim = null;
+    } else if (followTarget) {
+      const zoomPlane = getZoomPlane();
+      const vw = zoomPlane ? zoomPlane.clientWidth || getVW() : getVW();
+      const vh = zoomPlane ? zoomPlane.clientHeight || getVH() : getVH();
+      const s = followTarget.scale;
+      const targetTx = clamp(vw * 0.5 - followTarget.x * s, vw - vw * s, 0);
+      const targetTy = clamp(vh * 0.5 - followTarget.y * s, vh - vh * s, 0);
+      const k = followTarget.lerp;
+      cam.screenScale += (s - cam.screenScale) * k;
+      cam.tx += (targetTx - cam.tx) * k;
+      cam.ty += (targetTy - cam.ty) * k;
+      cam.rigScale += (1 - cam.rigScale) * k;
     }
 
     if (scrollAnim) {
@@ -502,6 +515,7 @@ export const CAMERA_INIT_SCRIPT = () => {
     },
     focusElement(selector, scale = 1.9, durationMs = 680, verticalBias = 0.46, anchorX = 'center') {
       ensureStage();
+      followTarget = null;
       const el = document.querySelector(selector);
       if (!el) return null;
       const zoomPlane = getZoomPlane();
@@ -540,6 +554,7 @@ export const CAMERA_INIT_SCRIPT = () => {
     },
     snapToElement(selector, scale = 1.9, verticalBias = 0.46, anchorX = 'center') {
       ensureStage();
+      followTarget = null;
       const el = document.querySelector(selector);
       if (!el) return null;
       const zoomPlane = getZoomPlane();
@@ -577,7 +592,16 @@ export const CAMERA_INIT_SCRIPT = () => {
     },
     resetCamera(durationMs = 640) {
       ensureStage();
+      followTarget = null;
       animateCamTo(restPose, durationMs, 'inout');
+    },
+    followLocalPoint(x, y, scale = 1.9, lerp = 0.18) {
+      ensureStage();
+      anim = null;
+      followTarget = { x, y, scale, lerp };
+    },
+    stopFollow() {
+      followTarget = null;
     },
     rippleAt(x, y, light = false) {
       ensureStage();
