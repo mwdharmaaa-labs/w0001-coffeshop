@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>w0001-coffeshop - Source Code</title>
+    <style>
+      :root {
+        --canvas: #0a0a0a;
+        --panel: #121212;
+        --ink: #f5f5f5;
+        --soft: #a3a3a3;
+        --line: #262626;
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 28px;
+        padding: 48px 56px;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+        max-width: 88vw;
+      }
+      .qr-wrap {
+        padding: 20px;
+        border-radius: 18px;
+        background: #ffffff;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      }
+      .qr-wrap img {
+        display: block;
+        width: 380px;
+        height: 380px;
+        image-rendering: pixelated;
+      }
+      .meta {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        text-align: center;
+      }
+      .kicker {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--soft);
+      }
+      h1 {
+        font-size: 32px;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+      .url {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        color: var(--soft);
+        background: #1a1a1a;
+        border: 1px solid var(--line);
+        border-radius: 9999px;
+        padding: 10px 20px;
+      }
+      @media (max-width: 1200px) {
+        .card {
+          padding: 48px 40px;
+          gap: 32px;
+        }
+        .qr-wrap img {
+          width: 460px;
+          height: 460px;
+        }
+        h1 { font-size: 36px; }
+        .url { font-size: 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" id="qr-card">
+      <div class="qr-wrap">
+        <img src="repo-qr.png" alt="QR code to GitHub repository" />
+      </div>
+      <div class="meta">
+        <span class="kicker">Scan for source code</span>
+        <h1>w0001-coffeshop</h1>
+        <span class="url">github.com/mwdharmaaa-labs/w0001-coffeshop</span>
+      </div>
+    </main>
+  </body>
+</html>

@@ -107,7 +107,16 @@ render_profile() {
     --entrypoint node simple-web-e2e:1.65.0 demo/record_source_clip.mjs
   encode_clip "${out_dir}" ".frames-source" "02-source-review.webm" "${w}" "${h}"
 
-  printf "file '01-web-review.webm'\nfile '02-source-review.webm'\n" > "${out_dir}/.concat-list.txt"
+  docker run --rm \
+    --shm-size=1g \
+    -u "$(id -u):$(id -g)" \
+    --cpus="${CONTAINER_CPUS}" --memory="${CONTAINER_MEM_MB}m" --memory-swap="${CONTAINER_MEM_MB}m" \
+    -e OUT_DIR=/out -e VIEW_W="${w}" -e VIEW_H="${h}" -e VIDEO_FPS="${VIDEO_FPS}" -e HOME=/tmp \
+    -v "${PROJECT_DIR}":/project -v "${out_dir}":/out -w /project \
+    --entrypoint node simple-web-e2e:1.65.0 demo/record_outro_qr.mjs
+  encode_clip "${out_dir}" ".frames-outro" "03-outro-qr.webm" "${w}" "${h}"
+
+  printf "file '01-web-review.webm'\nfile '02-source-review.webm'\nfile '03-outro-qr.webm'\n" > "${out_dir}/.concat-list.txt"
   docker run --rm \
     -u "$(id -u):$(id -g)" \
     --cpus="${CONTAINER_CPUS}" \
@@ -118,7 +127,7 @@ render_profile() {
     jrottenberg/ffmpeg:latest \
     -y -f concat -safe 0 -i .concat-list.txt \
     -c copy "/out/${PROJECT_NAME}.webm"
-  rm -f "${out_dir}/.concat-list.txt" "${out_dir}/01-web-review.webm" "${out_dir}/02-source-review.webm"
+  rm -f "${out_dir}/.concat-list.txt" "${out_dir}/01-web-review.webm" "${out_dir}/02-source-review.webm" "${out_dir}/03-outro-qr.webm"
 
   write_index_html "${out_dir}" "${label}"
 
