@@ -3,12 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>typeshi - w0001-coffeshop</title>
+    <title>w0001-coffeshop</title>
     <style>
       :root {
         --canvas: #0a0a0a;
         --panel: #101010;
-        --surface: #151515;
         --ink: #e5e5e5;
         --soft: #a3a3a3;
         --muted: #737373;
@@ -22,8 +21,8 @@
       }
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html, body {
-        width: 1920px;
-        height: 1080px;
+        width: 100vw;
+        height: 100vh;
         overflow: hidden;
         background: var(--canvas);
         color: var(--ink);
@@ -33,188 +32,66 @@
       #source-studio-bg {
         position: fixed;
         inset: 0;
-        width: 1920px;
-        height: 1080px;
+        width: 100vw;
+        height: 100vh;
         overflow: hidden;
         background: var(--canvas);
       }
       #source-laptop-rig {
         position: relative;
-        width: 1920px;
-        height: 1080px;
+        width: 100vw;
+        height: 100vh;
         transform-origin: 0 0;
       }
       #source-screen-zoom {
         position: relative;
-        width: 1920px;
-        height: 1080px;
+        width: 100vw;
+        height: 100vh;
         transform-origin: 0 0;
         display: flex;
-        flex-direction: column;
         background: var(--canvas);
       }
 
-      /* Top Titlebar matching Typeshi desktop app */
-      .titlebar {
-        height: 46px;
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 14px;
-        background: var(--panel);
-        border-bottom: 1px solid var(--line);
-      }
-      .tb-left, .tb-right {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .brand-mark {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
-        background: var(--ink);
-        color: var(--canvas);
-        display: grid;
-        place-items: center;
-        font-family: var(--font-mono);
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: -0.04em;
-      }
-      .brand-name {
-        font-size: 13.5px;
-        font-weight: 600;
-        color: var(--ink);
-        letter-spacing: -0.01em;
-      }
-      .brand-sub {
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: 0.1em;
-        color: var(--muted);
-        text-transform: uppercase;
-      }
-      .tb-divider {
-        width: 1px;
-        height: 18px;
-        background: var(--line);
-        margin: 0 2px;
-      }
-      .ws-chip {
-        height: 26px;
-        padding: 0 10px;
-        border-radius: 7px;
-        border: 1px solid var(--line);
-        background: var(--surface);
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        font-size: 12px;
-        color: var(--soft);
-        font-family: var(--font-mono);
-      }
-      .tb-btn {
-        height: 26px;
-        padding: 0 10px;
-        border-radius: 7px;
-        border: 1px solid transparent;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--soft);
-      }
-      .tb-btn.active {
-        background: var(--surface);
-        border-color: var(--line);
-        color: var(--ink);
-      }
-      .rec-pill {
-        height: 26px;
-        padding: 0 11px;
-        border-radius: 7px;
-        border: 1px solid var(--line);
-        background: var(--surface);
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--ink);
-      }
-      .rec-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 9999px;
-        background: #f97066;
-      }
-
-      /* 3-column Workspace matching Typeshi */
-      .workspace {
-        flex: 1;
-        min-height: 0;
-        display: flex;
-      }
-
-      /* Left Explorer */
+      /* Left Explorer sidebar (landscape 16:9) */
       .explorer {
-        width: 290px;
+        width: 300px;
         flex: none;
         background: var(--panel);
         border-right: 1px solid var(--line);
         display: flex;
         flex-direction: column;
-      }
-      .panel-header {
-        height: 40px;
-        flex: none;
-        padding: 0 14px;
-        border-bottom: 1px solid var(--line);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .panel-label {
-        font-size: 10.5px;
-        font-weight: 600;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--muted);
+        padding: 36px 14px;
       }
       .tree {
-        padding: 12px 10px;
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: 4px;
         font-family: var(--font-mono);
-        font-size: 12.5px;
+        font-size: 13px;
       }
       .tree-folder {
-        height: 30px;
-        padding: 0 10px;
+        height: 28px;
+        padding: 0 12px;
         display: flex;
         align-items: center;
-        gap: 8px;
         color: var(--muted);
         font-size: 12px;
       }
       .tree-item {
         height: 36px;
-        padding: 0 10px 0 22px;
+        padding: 0 10px 0 20px;
         border-radius: 8px;
         border: 1px solid transparent;
         display: flex;
         align-items: center;
         justify-content: space-between;
         color: var(--soft);
+        gap: 8px;
       }
       .tree-item.dim {
-        color: #4f4f4f;
+        color: #4a4a4a;
         height: 28px;
-        font-size: 11.5px;
+        font-size: 12px;
       }
       .tree-item.active {
         background: var(--chip-strong);
@@ -222,9 +99,6 @@
         color: var(--ink);
       }
       .tree-item-name {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -238,6 +112,7 @@
         color: var(--muted);
         text-transform: uppercase;
         letter-spacing: 0.05em;
+        flex: none;
       }
       .tree-item.active .tree-badge {
         background: #303030;
@@ -245,130 +120,41 @@
         color: var(--ink);
       }
 
-      /* Center Code Stage */
-      .editor-col {
-        flex: 1;
-        min-width: 0;
-        background: var(--canvas);
-        display: flex;
-        flex-direction: column;
-      }
-      .tab-bar {
-        height: 40px;
-        flex: none;
-        display: flex;
-        align-items: stretch;
-        background: var(--panel);
-        border-bottom: 1px solid var(--line);
-      }
-      .tab {
-        padding: 0 16px;
-        border-right: 1px solid var(--line);
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-family: var(--font-mono);
-        font-size: 12.5px;
-        color: var(--muted);
-        position: relative;
-      }
-      .tab.active {
-        background: var(--canvas);
-        color: var(--ink);
-      }
-      .tab.active::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -1px;
-        height: 2px;
-        background: var(--ink);
-      }
+      /* Main Code Stage */
       .editor-canvas {
         flex: 1;
-        min-height: 0;
-        padding: 26px 40px 32px;
+        min-width: 0;
+        padding: 40px 52px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        position: relative;
-      }
-      .pill-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 20px;
-      }
-      .pill-group {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .chip {
-        height: 22px;
-        padding: 0 8px;
-        border-radius: 5px;
-        border: 1px solid var(--line);
-        background: var(--chip);
-        color: var(--soft);
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-      }
-      .chip-strong {
-        background: var(--chip-strong);
-        border-color: var(--line-strong);
-        color: var(--ink);
-      }
-      .progress-wrap {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        font-family: var(--font-mono);
-        font-size: 11.5px;
-        color: var(--muted);
-      }
-      .progress-track {
-        width: 110px;
-        height: 3px;
-        border-radius: 9999px;
-        background: var(--line);
-        overflow: hidden;
-      }
-      .progress-fill {
-        height: 100%;
-        width: 0%;
-        background: var(--ink);
+        background: var(--canvas);
       }
       .code-frame {
-        padding: 22px 24px;
-        border-radius: 12px;
+        padding: 26px 30px;
+        border-radius: 14px;
         border: 1px solid var(--line);
         background: #0d0d0d;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 3px;
+        overflow: hidden;
       }
       .code-line {
         display: flex;
         align-items: center;
-        min-height: 28px;
-        padding: 0 12px 0 4px;
+        min-height: 32px;
+        padding: 0 12px 0 6px;
         border-left: 2px solid transparent;
         border-radius: 0 4px 4px 0;
         font-family: var(--font-mono);
-        font-size: 16.5px;
-        line-height: 1.55;
+        font-size: 18px;
+        line-height: 1.5;
         white-space: pre;
       }
       .code-line.compact {
-        min-height: 23px;
-        font-size: 14.5px;
+        min-height: 27px;
+        font-size: 16px;
         line-height: 1.4;
       }
       .code-line.crucial {
@@ -380,7 +166,7 @@
         border-left-color: #f5f5f5;
       }
       .code-line.context {
-        opacity: 0.38;
+        opacity: 0.36;
       }
       .ln {
         width: 44px;
@@ -388,11 +174,56 @@
         text-align: right;
         padding-right: 18px;
         color: var(--gutter);
-        font-size: 12px;
+        font-size: 13px;
         user-select: none;
       }
       .code-text {
         color: #d4d4d4;
+      }
+
+      /* Portrait 3:4 layout (1080x1440 for IG & TikTok) */
+      @media (max-width: 1200px) {
+        #source-screen-zoom {
+          flex-direction: column;
+        }
+        .explorer {
+          width: 100%;
+          border-right: none;
+          border-bottom: 1px solid var(--line);
+          padding: 28px 24px 20px;
+        }
+        .tree {
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .tree-folder, .tree-item.dim {
+          display: none;
+        }
+        .tree-item {
+          padding: 0 14px;
+          height: 40px;
+          font-size: 14px;
+        }
+        .editor-canvas {
+          padding: 32px 24px;
+        }
+        .code-frame {
+          padding: 26px 20px;
+        }
+        .code-line {
+          min-height: 36px;
+          font-size: 16.5px;
+        }
+        .code-line.compact {
+          min-height: 30px;
+          font-size: 14px;
+        }
+        .ln {
+          width: 34px;
+          padding-right: 12px;
+          font-size: 12px;
+        }
       }
 
       /* Typeshi Monochrome Syntax Tokens */
@@ -413,177 +244,18 @@
         background: #f5f5f5;
         border-radius: 1px;
       }
-
-      /* Right Reference Pane matching Typeshi */
-      .reference {
-        width: 410px;
-        flex: none;
-        background: var(--panel);
-        border-left: 1px solid var(--line);
-        display: flex;
-        flex-direction: column;
-      }
-      .ref-body {
-        flex: 1;
-        min-height: 0;
-        padding: 16px 18px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        overflow: hidden;
-      }
-      .ref-meta-card {
-        padding: 14px;
-        border-radius: 10px;
-        border: 1px solid var(--line);
-        background: var(--surface);
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .ref-role {
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: 0.1em;
-        color: var(--muted);
-        text-transform: uppercase;
-      }
-      .ref-path {
-        font-family: var(--font-mono);
-        font-size: 12.5px;
-        color: var(--ink);
-        word-break: break-all;
-      }
-      .ref-desc {
-        font-size: 12.5px;
-        line-height: 1.45;
-        color: var(--soft);
-      }
-      .ref-code-preview {
-        flex: 1;
-        padding: 12px 14px;
-        border-radius: 10px;
-        border: 1px solid var(--line);
-        background: var(--canvas);
-        font-family: var(--font-mono);
-        font-size: 11px;
-        line-height: 1.55;
-        color: #7a7a7a;
-        overflow: hidden;
-        white-space: pre;
-      }
-      .ref-line {
-        display: flex;
-        gap: 12px;
-      }
-      .ref-line.focus {
-        color: var(--ink);
-        background: rgba(255, 255, 255, 0.04);
-        margin: 0 -14px;
-        padding: 0 14px;
-      }
-      .ref-ln {
-        width: 24px;
-        text-align: right;
-        color: #444;
-        flex: none;
-      }
-
-      /* Bottom Statusbar */
-      .statusbar {
-        height: 28px;
-        flex: none;
-        padding: 0 14px;
-        background: var(--panel);
-        border-top: 1px solid var(--line);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-family: var(--font-mono);
-        font-size: 11px;
-        color: var(--muted);
-      }
-      .sb-group {
-        display: inline-flex;
-        align-items: center;
-        gap: 16px;
-      }
     </style>
   </head>
   <body data-cinema-mode="source">
     <div id="source-studio-bg">
       <div id="source-laptop-rig">
         <div id="source-screen-zoom">
-          <header class="titlebar">
-            <div class="tb-left">
-              <div class="brand-mark">&gt;_</div>
-              <span class="brand-name">typeshi</span>
-              <span class="brand-sub">typing studio</span>
-              <span class="tb-divider"></span>
-              <span class="ws-chip">w0001-coffeshop</span>
-            </div>
-            <div class="tb-right">
-              <span class="tb-btn active">Explorer</span>
-              <span class="tb-btn">Agent</span>
-              <span class="tb-btn">Terminal</span>
-              <span class="rec-pill"><span class="rec-dot"></span>Record</span>
-            </div>
-          </header>
-
-          <main class="workspace">
-            <aside class="explorer">
-              <div class="panel-header">
-                <span class="panel-label">Explorer</span>
-                <span class="panel-label" id="explorer-count">3 core</span>
-              </div>
-              <div class="tree" id="explorer-tree"></div>
-            </aside>
-
-            <section class="editor-col">
-              <div class="tab-bar" id="editor-tabs"></div>
-              <div class="editor-canvas">
-                <div class="pill-row">
-                  <div class="pill-group">
-                    <span class="chip chip-strong">Highlight Zoom</span>
-                    <span class="chip" id="lines-pill">Lines 21-29</span>
-                    <span class="chip" id="role-pill">Pricing Engine</span>
-                  </div>
-                  <div class="progress-wrap">
-                    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-                    <span id="progress-label">0%</span>
-                  </div>
-                </div>
-                <div class="code-frame" id="code-frame"></div>
-              </div>
-            </section>
-
-            <aside class="reference">
-              <div class="panel-header">
-                <span class="panel-label">Reference</span>
-                <span class="chip" id="ref-lang">TS</span>
-              </div>
-              <div class="ref-body">
-                <div class="ref-meta-card">
-                  <span class="ref-role" id="ref-role">Pricing Engine</span>
-                  <span class="ref-path" id="ref-path">src/features/cart/cart_math.ts</span>
-                  <span class="ref-desc" id="ref-desc">Live subtotal, promo discount, tax, and item count calculation</span>
-                </div>
-                <div class="ref-code-preview" id="ref-preview"></div>
-              </div>
-            </aside>
-          </main>
-
-          <footer class="statusbar">
-            <div class="sb-group">
-              <span id="sb-path">src/features/cart/cart_math.ts</span>
-              <span id="sb-focus">Focus lines 21-29</span>
-            </div>
-            <div class="sb-group">
-              <span>UTF-8</span>
-              <span id="sb-lines">34 lines</span>
-              <span id="sb-lang">TypeScript</span>
-            </div>
-          </footer>
+          <aside class="explorer">
+            <div class="tree" id="explorer-tree"></div>
+          </aside>
+          <section class="editor-canvas">
+            <div class="code-frame" id="code-frame"></div>
+          </section>
         </div>
       </div>
     </div>
@@ -624,7 +296,6 @@
       const fileLang = (p) => (p.endsWith('.tsx') ? 'TSX' : 'TS');
 
       window.__sourceStage = {
-        _items: [],
         _crucialRows: [],
         _totalChars: 1,
         _typedChars: 0,
@@ -633,41 +304,34 @@
         _typingAnim: null,
 
         loadExcerpts(items) {
-          this._items = items;
-          document.getElementById('explorer-count').textContent = `${items.length} core`;
-
           const tree = document.getElementById('explorer-tree');
           tree.innerHTML = '';
-          const addFolder = (label) => {
+          const groups = [
+            { label: 'v app', prefix: 'src/app/' },
+            { label: 'v features/cart', prefix: 'src/features/cart/' },
+            { label: 'v features/menu', prefix: 'src/features/menu/' },
+            { label: 'v features/locations', prefix: 'src/features/locations/' },
+          ];
+          const rootFolder = document.createElement('div');
+          rootFolder.className = 'tree-folder';
+          rootFolder.textContent = 'v src';
+          tree.appendChild(rootFolder);
+
+          groups.forEach((g) => {
+            const matched = items.filter((x) => x.path.startsWith(g.prefix));
+            if (matched.length === 0) return;
             const f = document.createElement('div');
             f.className = 'tree-folder';
-            f.textContent = label;
+            f.textContent = `  ${g.label}`;
             tree.appendChild(f);
-          };
-          addFolder('v src');
-          addFolder('  v app');
-          items.filter((x) => x.path.startsWith('src/app/')).forEach((x) => {
-            tree.appendChild(this._makeTreeItem(x));
+            matched.forEach((x) => tree.appendChild(this._makeTreeItem(x)));
           });
-          addFolder('  v features/cart');
-          items.filter((x) => x.path.startsWith('src/features/')).forEach((x) => {
-            tree.appendChild(this._makeTreeItem(x));
-          });
+
           ['  components/', '  styles/', '  test/', '  main.tsx'].forEach((label) => {
             const d = document.createElement('div');
             d.className = 'tree-item dim';
             d.textContent = label;
             tree.appendChild(d);
-          });
-
-          const tabs = document.getElementById('editor-tabs');
-          tabs.innerHTML = '';
-          items.forEach((item) => {
-            const t = document.createElement('div');
-            t.className = 'tab';
-            t.dataset.tabFile = item.path;
-            t.textContent = fileBase(item.path);
-            tabs.appendChild(t);
           });
 
           this._startBlinkLoop();
@@ -688,24 +352,10 @@
           document.querySelectorAll('.tree-item[data-source-file]').forEach((el) => {
             el.classList.toggle('active', el.dataset.sourceFile === item.path);
           });
-          document.querySelectorAll('.tab[data-tab-file]').forEach((el) => {
-            el.classList.toggle('active', el.dataset.tabFile === item.path);
-          });
-
-          document.getElementById('lines-pill').textContent = `Lines ${item.startLine}-${item.endLine}`;
-          document.getElementById('role-pill').textContent = item.role;
-          document.getElementById('ref-lang').textContent = fileLang(item.path);
-          document.getElementById('ref-role').textContent = item.role;
-          document.getElementById('ref-path').textContent = item.path;
-          document.getElementById('ref-desc').textContent = item.summary;
-          document.getElementById('sb-path').textContent = item.path;
-          document.getElementById('sb-focus').textContent = `Focus lines ${item.startLine}-${item.endLine}`;
-          document.getElementById('sb-lines').textContent = `${item.totalLines} lines`;
-          document.getElementById('sb-lang').textContent = item.path.endsWith('.tsx') ? 'TypeScript React' : 'TypeScript';
 
           const frame = document.getElementById('code-frame');
           frame.innerHTML = '';
-          const compact = item.viewLines.length >= 26;
+          const compact = item.viewLines.length >= 25;
           this._crucialRows = [];
           let acc = 0;
 
@@ -730,23 +380,6 @@
             } else {
               codeSpan.innerHTML = highlightLine(rawLine);
             }
-          });
-
-          const preview = document.getElementById('ref-preview');
-          preview.innerHTML = '';
-          item.viewLines.forEach((rawLine, idx) => {
-            const lineNum = item.viewStartLine + idx;
-            const isCrucial = lineNum >= item.startLine && lineNum <= item.endLine;
-            const lineEl = document.createElement('div');
-            lineEl.className = isCrucial ? 'ref-line focus' : 'ref-line';
-            const lnEl = document.createElement('span');
-            lnEl.className = 'ref-ln';
-            lnEl.textContent = String(lineNum);
-            const txEl = document.createElement('span');
-            txEl.textContent = rawLine || ' ';
-            lineEl.appendChild(lnEl);
-            lineEl.appendChild(txEl);
-            preview.appendChild(lineEl);
           });
 
           this._totalChars = Math.max(1, acc - 1);
@@ -786,10 +419,7 @@
           if (chars === this._lastTypedChars && blinkOn === this._lastBlinkOn) return;
           this._lastTypedChars = chars;
           this._lastBlinkOn = blinkOn;
-          const pct = Math.round((chars / this._totalChars) * 100);
           const done = chars >= this._totalChars;
-          document.getElementById('progress-label').textContent = `${pct}%`;
-          document.getElementById('progress-fill').style.width = `${pct}%`;
 
           for (let i = 0; i < this._crucialRows.length; i += 1) {
             const entry = this._crucialRows[i];

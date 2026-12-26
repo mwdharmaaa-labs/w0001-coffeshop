@@ -21,10 +21,13 @@ export const CAMERA_INIT_SCRIPT = () => {
     ty: 0,
   };
 
+  const getVW = () => window.innerWidth || 1920;
+  const getVH = () => window.innerHeight || 1080;
+
   let restPose = { ...REST_POSE };
   let cam = { ...restPose };
   let anim = null;
-  let cursor = { x: 960, y: 540 };
+  let cursor = { x: getVW() / 2, y: getVH() / 2 };
   let cursorAnim = null;
   let rafId = null;
   let scrollAnim = null;
@@ -35,14 +38,16 @@ export const CAMERA_INIT_SCRIPT = () => {
   const ensureStage = () => {
     if (document.getElementById('lens-overlay-root')) return;
 
+    const vw = getVW();
+    const vh = getVH();
     const style = document.createElement('style');
     style.id = 'lens-overlay-style';
     style.textContent = `
       html, body {
         margin: 0 !important;
         padding: 0 !important;
-        width: 1920px !important;
-        height: 1080px !important;
+        width: ${vw}px !important;
+        height: ${vh}px !important;
         overflow: hidden !important;
         background: #070709 !important;
       }
@@ -256,23 +261,23 @@ export const CAMERA_INIT_SCRIPT = () => {
           html, body {
             margin: 0 !important;
             padding: 0 !important;
-            width: 1920px !important;
-            height: 1080px !important;
+            width: ${vw}px !important;
+            height: ${vh}px !important;
             overflow: hidden !important;
             background: #fafafa !important;
           }
           #lens-flat-stage {
             position: fixed;
             inset: 0;
-            width: 1920px;
-            height: 1080px;
+            width: ${vw}px;
+            height: ${vh}px;
             overflow: hidden;
             background: #fafafa;
           }
           #lens-screen-zoom {
             position: relative;
-            width: 1920px;
-            height: 1080px;
+            width: ${vw}px;
+            height: ${vh}px;
             transform-origin: 0 0;
           }
           #lens-screen-scroll {
@@ -523,9 +528,11 @@ export const CAMERA_INIT_SCRIPT = () => {
         durationMs,
         'inout',
       );
+      const halfW = vw / 2;
+      const halfH = vh / 2;
       const screenX = clamp(cx * scale + tx, 60, vw - 60);
       const screenY = clamp(cy * scale + ty, 60, vh - 60);
-      moveCursor(960 + (screenX - 960) * 0.88, 540 + (screenY - 540) * 0.88, Math.max(300, durationMs - 80));
+      moveCursor(halfW + (screenX - halfW) * 0.88, halfH + (screenY - halfH) * 0.88, Math.max(300, durationMs - 80));
       return { x: screenX, y: screenY };
     },
     setRestPose(opts = {}, snap = false) {

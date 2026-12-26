@@ -4,7 +4,6 @@ import path from 'node:path';
 import {
   clearCaption,
   clickWithRipple,
-  setCaption,
   smoothPause,
   waitFrames,
   zoomIn,
@@ -23,38 +22,59 @@ const OUT_DIR =
   path.resolve(ROOT, '../../../mlabpublications', path.basename(ROOT), 'yt');
 const FRAMES_DIR = path.join(OUT_DIR, '.frames-source');
 const STILLS_DIR = path.join(OUT_DIR, 'stills');
-const VIDEO_FPS = Number(process.env.VIDEO_FPS || 60);
+const PROFILE = process.env.PROFILE || 'landscape';
+const IS_LONG = PROFILE === 'landscape';
+const VIEW_W = Number(process.env.VIEW_W || (IS_LONG ? 1920 : 1080));
+const VIEW_H = Number(process.env.VIEW_H || (IS_LONG ? 1080 : 1440));
+const VIDEO_FPS = Number(process.env.VIDEO_FPS || 30);
 
-// Curated crucial excerpts rendered in the Typeshi Typing Studio UI.
-const EXCERPT_SPECS = [
+const ALL_SPECS = [
   {
     path: 'src/features/cart/cart_math.ts',
-    role: 'PRICING ENGINE',
     startLine: 21,
     endLine: 29,
     viewStartLine: 1,
     viewEndLine: 33,
-    summary: 'Live subtotal, promo discount, tax, and item count calculation',
   },
   {
     path: 'src/features/cart/cart_context.tsx',
-    role: 'PROMO & STATE',
     startLine: 73,
     endLine: 84,
     viewStartLine: 66,
     viewEndLine: 92,
-    summary: 'Promo normalization, validation, and user feedback state',
   },
   {
     path: 'src/app/router.tsx',
-    role: 'ROUTE MAP',
     startLine: 9,
     endLine: 24,
     viewStartLine: 1,
     viewEndLine: 24,
-    summary: 'Five-page client router wrapped in the shared AppShell',
+  },
+  {
+    path: 'src/features/menu/components/customize_modal.tsx',
+    startLine: 38,
+    endLine: 48,
+    viewStartLine: 32,
+    viewEndLine: 52,
+  },
+  {
+    path: 'src/features/cart/cart_drawer.tsx',
+    startLine: 9,
+    endLine: 19,
+    viewStartLine: 8,
+    viewEndLine: 30,
+  },
+  {
+    path: 'src/features/locations/components/reservation_card.tsx',
+    startLine: 35,
+    endLine: 48,
+    viewStartLine: 28,
+    viewEndLine: 52,
   },
 ];
+
+// 6 crucial modules for >=3 min landscape (yt/devto); 3 core modules for >=1 min portrait (ig/tiktok).
+const EXCERPT_SPECS = IS_LONG ? ALL_SPECS : ALL_SPECS.slice(0, 3);
 
 async function main() {
   const excerpts = [];
@@ -70,7 +90,10 @@ async function main() {
     headless: true,
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
   });
-  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const context = await browser.newContext({
+    viewport: { width: VIEW_W, height: VIEW_H },
+    deviceScaleFactor: 1,
+  });
   const page = await context.newPage();
   await page.addInitScript(VIRTUAL_CLOCK_INIT_SCRIPT);
   await page.addInitScript(CAMERA_INIT_SCRIPT);
@@ -82,59 +105,67 @@ async function main() {
     framesDir: FRAMES_DIR,
     stillsDir: STILLS_DIR,
     fps: VIDEO_FPS,
-    quality: 96,
+    quality: 92,
   });
 
   await page.goto(STAGE_URL, { waitUntil: 'domcontentloaded' });
-  await page.evaluate((items) => {
-    window.__lensCam.init();
-    window.__lensCam.setRestPose({ rigScale: 1, rx: 0, ry: 0, rz: 0, rigX: 0, rigY: 0, screenScale: 1, tx: 0, ty: 0 }, true);
-    window.__lensCam.moveCursor(960, 540, 0);
-    window.__sourceStage.loadExcerpts(items);
-    window.__sourceStage.openExcerpt(items[0], 0);
-  }, excerpts);
+  await page.evaluate(
+    ({ items, x, y }) => {
+      window.__lensCam.init();
+      window.__lensCam.setRestPose({ rigScale: 1, rx: 0, ry: 0, rz: 0, rigX: 0, rigY: 0, screenScale: 1, tx: 0, ty: 0 }, true);
+      window.__lensCam.moveCursor(x, y, 0);
+      window.__sourceStage.loadExcerpts(items);
+      window.__sourceStage.openExcerpt(items[0], 0);
+    },
+    { items: excerpts, x: VIEW_W / 2, y: VIEW_H / 2 },
+  );
   await waitFrames(page, 4);
 
-  // Full Typeshi workspace landing shot
-  await setCaption(page, 'SOURCE REVIEW', 'Typeshi studio walkthrough of the 3 crucial modules');
-  await smoothPause(recorder, 750);
+  // Clean landing shot of minimal Explorer + code frame
+  await smoothPause(recorder, IS_LONG ? 2200 : 1200);
   await recorder.saveStill('src-01-typeshi-overview');
 
   for (let i = 0; i < excerpts.length; i += 1) {
     const item = excerpts[i];
     const focusSel = `[data-line-num="${Math.floor((item.startLine + item.endLine) / 2)}"]`;
 
-    // Zoom in on Explorer item and click to open (same concept as web nav loop)
     if (i > 0) {
-      await setCaption(page, `0${i + 1} ${item.role}`, `Opening ${item.path}`);
-      await zoomIn(page, recorder, `[data-source-file="${item.path}"]`, 1.75, 480, 0.34, 'left');
-      await clickWithRipple(page, recorder, `[data-source-file="${item.path}"]`, 'left', true);
+      await zoomIn(
+        page,
+        recorder,
+        `[data-source-file="${item.path}"]`,
+        IS_LONG ? 1.65 : 1.35,
+        IS_LONG ? 900 : 520,
+        IS_LONG ? 0.36 : 0.16,
+        IS_LONG ? 'left' : 'center',
+      );
+      await clickWithRipple(page, recorder, `[data-source-file="${item.path}"]`, IS_LONG ? 'left' : 'center', true);
       await page.evaluate((ex) => window.__sourceStage.openExcerpt(ex, 0), item);
-      await zoomOut(page, recorder, 460);
-      await smoothPause(recorder, 220);
+      await zoomOut(page, recorder, IS_LONG ? 850 : 480);
+      await smoothPause(recorder, IS_LONG ? 900 : 400);
     }
 
     // Smooth flat zoom-in directly onto the crucial highlighted block while typing
-    await setCaption(page, `0${i + 1} ${item.role}`, `${item.path} (lines ${item.startLine}-${item.endLine})`);
-    await zoomIn(page, recorder, focusSel, 1.52, 540, 0.52, 'center');
-    await page.evaluate(() => window.__sourceStage.startTyping(1550));
-    await smoothPause(recorder, 1850);
+    await zoomIn(page, recorder, focusSel, IS_LONG ? 1.42 : 1.18, IS_LONG ? 950 : 560, 0.52, 'center');
+    const typingMs = IS_LONG ? 11500 : 5200;
+    const holdMs = IS_LONG ? 3000 : 1400;
+    await page.evaluate((dur) => window.__sourceStage.startTyping(dur), typingMs);
+    await smoothPause(recorder, typingMs + holdMs);
 
     if (i === 0) await recorder.saveStill('src-02-pricing-zoom');
     if (i === 1) await recorder.saveStill('src-03-promo-zoom');
     if (i === 2) await recorder.saveStill('src-04-router-zoom');
 
-    // Smooth zoom-out back to full Typeshi workspace
-    await zoomOut(page, recorder, 520);
-    await smoothPause(recorder, 300);
+    await zoomOut(page, recorder, IS_LONG ? 900 : 520);
+    await smoothPause(recorder, IS_LONG ? 1200 : 500);
   }
 
   await clearCaption(page);
-  await smoothPause(recorder, 550);
+  await smoothPause(recorder, IS_LONG ? 2000 : 900);
 
   await browser.close();
   const s = recorder.stats();
-  console.log(`[OK] Clip 2 captured: ${s.frameCount} locked ${VIDEO_FPS}fps frames (${s.durationSec.toFixed(2)}s), ${s.stillCount} PNG stills`);
+  console.log(`[OK] Clip 2 (${PROFILE} ${VIEW_W}x${VIEW_H}) captured: ${s.frameCount} frames (${s.durationSec.toFixed(2)}s @ ${VIDEO_FPS}fps), ${s.stillCount} stills`);
 }
 
 main().catch((err) => { console.error('[x] Clip 2 failed:', err); process.exit(1); });
