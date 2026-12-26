@@ -129,10 +129,10 @@ async function main() {
       window.__lensCam.setRestPose({ rigScale: 1, rx: 0, ry: 0, rz: 0, rigX: 0, rigY: 0, screenScale: 1, tx: 0, ty: 0 }, true);
       window.__sourceStage.loadExcerpts(items);
       window.__sourceStage.openExcerpt(items[0], 0);
-      // [image4]: open ALREADY zoomed in directly onto router.tsx TSX for a razor-sharp match-cut from brand logo
+      // [image4]: open ALREADY deep macro-zoomed directly onto router.tsx TSX for a razor-sharp match-cut
       window.__lensCam.snapToElement(
         `[data-source-file="${items[0].path}"]`,
-        isLong ? 3.2 : 2.35,
+        isLong ? 5.2 : 4.0,
         isLong ? 0.5 : 0.5,
         isLong ? 'left' : 'center',
       );
@@ -152,21 +152,21 @@ async function main() {
     const item = excerpts[i];
     const focusSel = `[data-line-num="${Math.floor((item.startLine + item.endLine) / 2)}"]`;
 
-    // Zoom in again to the filename in Explorer, ripple click, then open its source code
+    // Deep macro zoom onto the filename in Explorer, ripple click, then open its source code
     await zoomIn(
       page,
       recorder,
       `[data-source-file="${item.path}"]`,
-      IS_LONG ? 2.2 : 1.7,
+      IS_LONG ? 4.6 : 3.6,
       IS_LONG ? 780 : 480,
-      IS_LONG ? 0.42 : 0.16,
+      IS_LONG ? 0.44 : 0.25,
       IS_LONG ? 'left' : 'center',
     );
     await clickWithRipple(page, recorder, `[data-source-file="${item.path}"]`, IS_LONG ? 'left' : 'center', true);
     await page.evaluate((ex) => window.__sourceStage.openExcerpt(ex, 0), item);
 
     // Smooth zoom directly onto the crucial highlighted code block while typing
-    await zoomIn(page, recorder, focusSel, IS_LONG ? 1.42 : 1.18, IS_LONG ? 780 : 520, 0.52, 'center');
+    await zoomIn(page, recorder, focusSel, IS_LONG ? 1.48 : 1.22, IS_LONG ? 780 : 520, 0.52, 'center');
     const typingMs = IS_LONG ? 9800 : 4800;
     const holdMs = IS_LONG ? 2200 : 1100;
     await page.evaluate((dur) => window.__sourceStage.startTyping(dur), typingMs);

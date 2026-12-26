@@ -441,24 +441,30 @@ export const CAMERA_INIT_SCRIPT = () => {
     };
   };
 
-  // Synchronous un-transformed local bounding box read (never paints before restore).
+  // Pure transform-immune local bounding box read via offsetParent walk.
   const measureLocalRect = (el) => {
-    const rig = getRig();
     const zoomPlane = getZoomPlane();
-    if (!rig || !zoomPlane) return el.getBoundingClientRect();
-    const prevRig = rig.style.transform;
-    const prevZoom = zoomPlane.style.transform;
-    rig.style.transform = 'none';
-    zoomPlane.style.transform = 'none';
-    const planeRect = zoomPlane.getBoundingClientRect();
-    const elRect = el.getBoundingClientRect();
-    rig.style.transform = prevRig;
-    zoomPlane.style.transform = prevZoom;
+    if (!zoomPlane) return el.getBoundingClientRect();
+    let x = 0;
+    let y = 0;
+    let node = el;
+    while (node && node !== zoomPlane) {
+      x += node.offsetLeft || 0;
+      y += node.offsetTop || 0;
+      node = node.offsetParent;
+    }
+    const scrollHost = getScrollHost();
+    if (scrollHost && scrollHost !== zoomPlane && scrollHost.contains(el)) {
+      const inSticky = Boolean(el.closest('header, .sticky'));
+      if (!inSticky) {
+        y -= scrollHost.scrollTop || 0;
+      }
+    }
     return {
-      left: elRect.left - planeRect.left,
-      top: elRect.top - planeRect.top,
-      width: elRect.width,
-      height: elRect.height,
+      left: x,
+      top: y,
+      width: el.offsetWidth || 0,
+      height: el.offsetHeight || 0,
     };
   };
 

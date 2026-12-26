@@ -36,7 +36,7 @@ async function cinematicNavLoop(page, recorder, navId, tag, caption, onZoomMark)
   const selector = `[data-nav-target="${navId}"]`;
   await setCaption(page, tag, caption);
   await page.evaluate(() => window.__lensCam.smoothScrollTo(0, 480, 'out'));
-  await zoomIn(page, recorder, selector, IS_LONG ? 2.15 : 1.75, S(850), 0.22, 'center');
+  await zoomIn(page, recorder, selector, IS_LONG ? 4.8 : 3.8, S(850), 0.35, 'center');
   if (onZoomMark) await onZoomMark();
   await clickWithRipple(page, recorder, selector);
   await zoomOut(page, recorder, S(780));
@@ -113,7 +113,7 @@ async function main() {
     el.scrollIntoView({ behavior: 'instant', block: 'center' });
   });
   await waitFrames(page, 2);
-  await zoomIn(page, recorder, '[data-testid="customize-obsidian-flat-white"]', IS_LONG ? 1.85 : 1.45, S(900), 0.5);
+  await zoomIn(page, recorder, '[data-testid="customize-obsidian-flat-white"]', IS_LONG ? 2.85 : 2.15, S(900), 0.5);
   await clickWithRipple(page, recorder, '[data-testid="customize-obsidian-flat-white"]');
   await zoomOut(page, recorder, S(800));
   await page.locator('[data-testid="customize-modal"]').waitFor({ state: 'visible' });
@@ -132,7 +132,7 @@ async function main() {
   await page.locator('[data-testid="cart-drawer"]').waitFor({ state: 'visible' });
   await smoothPause(recorder, S(1100));
   await setCaption(page, '04 PROMO', 'Enter promo code KROMA10 for 10% discount');
-  await zoomIn(page, recorder, '[data-testid="promo-input"]', IS_LONG ? 1.75 : 1.35, S(900), 0.4, IS_LONG ? 'right' : 'center');
+  await zoomIn(page, recorder, '[data-testid="promo-input"]', IS_LONG ? 2.6 : 1.95, S(900), 0.4, IS_LONG ? 'right' : 'center');
   const promoInput = page.locator('[data-testid="promo-input"]');
   await promoInput.evaluate((el) => el.focus());
   for (const ch of 'KROMA10') {
@@ -189,18 +189,18 @@ async function main() {
   await scrollFullPage(page, recorder, { downMs: S(950), bottomPause: S(220), upMs: S(380), returnTop: true });
   await clearCaption(page);
 
-  // [image1]: zoom in on About hero card ("Built around calm spaces and transparent sourcing.")
-  await zoomIn(page, recorder, '[data-page="about"] > section', IS_LONG ? 1.55 : 1.28, S(850), 0.42, 'center');
-  await smoothPause(recorder, S(900));
+  // [image1]: deep zoom in on About hero card ("Built around calm spaces and transparent sourcing.")
+  await zoomIn(page, recorder, '[data-page="about"] > section', IS_LONG ? 2.15 : 1.65, S(850), 0.42, 'center');
+  await smoothPause(recorder, S(850));
   await recorder.saveStill('web-08-transition-about-hero');
 
-  // [image2]: zoom in on Cart 0 button (top right of navbar)
-  await zoomIn(page, recorder, '[data-nav-target="cart"]', IS_LONG ? 2.85 : 2.15, S(780), 0.5, 'center');
+  // [image2]: deep macro zoom on Cart 0 button (top right of navbar)
+  await zoomIn(page, recorder, '[data-nav-target="cart"]', IS_LONG ? 5.4 : 4.2, S(780), 0.5, 'center');
   await smoothPause(recorder, S(650));
   await recorder.saveStill('web-09-transition-cart');
 
-  // [image3]: smooth pan LEFT across navbar to Kroma Coffee brand logo (top left)
-  await zoomIn(page, recorder, '[data-nav-target="brand"]', IS_LONG ? 2.85 : 2.15, S(1100), 0.5, 'center');
+  // [image3]: smooth macro pan LEFT across navbar to Kroma Coffee brand logo (top left)
+  await zoomIn(page, recorder, '[data-nav-target="brand"]', IS_LONG ? 5.4 : 4.2, S(1100), 0.5, 'center');
   await smoothPause(recorder, S(550));
   await recorder.saveStill('web-10-transition-brand');
 
