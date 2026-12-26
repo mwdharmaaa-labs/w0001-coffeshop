@@ -87,34 +87,54 @@ docker run --rm \
   --entrypoint node simple-web-e2e:1.65.0 demo/record_source_clip.mjs
 encode_clip ".frames-source" "02-source-code-review-1080p.webm"
 
-cat > "${PUBLICATIONS_DIR}/index.html" <<'HTML'
+echo "[*] Merging clips (web first, source code last) into ${PROJECT_NAME}.webm..."
+printf "file '01-web-review-1080p.webm'\nfile '02-source-code-review-1080p.webm'\n" > "${PUBLICATIONS_DIR}/.concat-list.txt"
+docker run --rm \
+  -u "$(id -u):$(id -g)" \
+  --cpus="${CONTAINER_CPUS}" \
+  --memory="${CONTAINER_MEM_MB}m" \
+  --memory-swap="${CONTAINER_MEM_MB}m" \
+  -v "${PUBLICATIONS_DIR}":/out -w /out \
+  --entrypoint ffmpeg \
+  jrottenberg/ffmpeg:latest \
+  -y -f concat -safe 0 -i .concat-list.txt \
+  -c copy "/out/${PROJECT_NAME}.webm"
+rm -f "${PUBLICATIONS_DIR}/.concat-list.txt" "${PUBLICATIONS_DIR}/01-web-review-1080p.webm" "${PUBLICATIONS_DIR}/02-source-code-review-1080p.webm"
+
+docker run --rm \
+  -v "${PUBLICATIONS_DIR}":/out \
+  --entrypoint ffprobe \
+  jrottenberg/ffmpeg:latest \
+  -v error -select_streams v:0 \
+  -show_entries stream=codec_name,width,height,r_frame_rate,avg_frame_rate \
+  -show_entries format=size,duration \
+  -of default=noprint_wrappers=1 \
+  "/out/${PROJECT_NAME}.webm"
+
+cat > "${PUBLICATIONS_DIR}/index.html" <<HTML
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kroma Coffee Two-Clip Review (1080p60 WebM)</title>
+    <title>${PROJECT_NAME} Review (1080p60 WebM)</title>
     <style>
       body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #09090b; color: #f4f4f5; padding: 32px; }
       .wrap { max-width: 1180px; margin: 0 auto; }
       h1 { font-size: 24px; margin: 0 0 8px; letter-spacing: -0.02em; }
-      h2 { font-size: 16px; margin: 28px 0 10px; color: #e4e4e7; }
       p { margin: 0 0 20px; color: #a1a1aa; font-size: 14px; }
       video { width: 100%; border-radius: 16px; border: 1px solid rgba(255,255,255,0.12); background: #070709; }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <h1>Kroma Coffee Review Clips (1080p60 WebM)</h1>
-      <p>Clip 1 walks through the live coffee shop app in clean flat full-screen 60fps. Clip 2 highlights only the 3 crucial source code excerpts in a full-bleed low-angle tilted view.</p>
-      <h2>Clip 1: Website Review (01-web-review-1080p.webm)</h2>
-      <video src="01-web-review-1080p.webm" controls playsinline></video>
-      <h2>Clip 2: Curated Source Code Review (02-source-code-review-1080p.webm)</h2>
-      <video src="02-source-code-review-1080p.webm" controls playsinline></video>
+      <h1>${PROJECT_NAME}.webm (1080p60 WebM)</h1>
+      <p>Live coffee shop website walkthrough followed by curated crucial source code review in 1080p60 VP9 WebM.</p>
+      <video src="${PROJECT_NAME}.webm" controls playsinline></video>
     </div>
   </body>
 </html>
 HTML
 
-ls -lh "${PUBLICATIONS_DIR}/"*.webm
-echo "[OK] Both 1080p60 WebM clips ready in ${PUBLICATIONS_DIR}."
+ls -lh "${PUBLICATIONS_DIR}/${PROJECT_NAME}.webm"
+echo "[OK] Merged 1080p60 WebM ready at ${PUBLICATIONS_DIR}/${PROJECT_NAME}.webm."
