@@ -1,21 +1,11 @@
-// Choreography helpers for smooth 60fps low-angle camera motion and ripple clicks.
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Deterministic choreography helpers driven by the virtual-clock frame recorder.
 
 export async function waitFrames(page, count = 2) {
-  await page.evaluate(
-    (n) =>
-      new Promise((resolve) => {
-        let i = 0;
-        const step = () => {
-          i += 1;
-          if (i >= n) resolve();
-          else requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      }),
-    count,
-  );
+  await page.evaluate((n) => {
+    for (let i = 0; i < n; i += 1) {
+      window.__vclock.step(1000 / 60);
+    }
+  }, count);
 }
 
 export async function setCaption(page, tag, text) {
@@ -28,9 +18,10 @@ export async function clearCaption(page) {
 
 export async function zoomIn(
   page,
+  recorder,
   selector,
   scale = 1.9,
-  durationMs = 700,
+  durationMs = 620,
   verticalBias = 0.45,
   anchorX = 'center',
 ) {
@@ -41,18 +32,16 @@ export async function zoomIn(
   if (!point) {
     throw new Error(`Camera focus target not found: ${selector}`);
   }
-  await wait(durationMs + 90);
-  await waitFrames(page, 2);
+  await recorder.advance(durationMs + 60);
   return point;
 }
 
-export async function zoomOut(page, durationMs = 640) {
+export async function zoomOut(page, recorder, durationMs = 560) {
   await page.evaluate((dur) => window.__lensCam.resetCamera(dur), durationMs);
-  await wait(durationMs + 80);
-  await waitFrames(page, 2);
+  await recorder.advance(durationMs + 60);
 }
 
-export async function clickWithRipple(page, selector, anchorX = 'center') {
+export async function clickWithRipple(page, recorder, selector, anchorX = 'center', light = false) {
   const el = page.locator(selector).first();
   await el.waitFor({ state: 'visible', timeout: 8000 });
   const box = await el.boundingBox();
@@ -65,32 +54,33 @@ export async function clickWithRipple(page, selector, anchorX = 'center') {
       : box.x + box.width / 2;
   const cy = box.y + box.height / 2;
   await page.evaluate(({ x, y }) => window.__lensCam.moveCursor(x, y, 220), { x: cx, y: cy });
-  await wait(160);
-  await page.evaluate(({ x, y }) => window.__lensCam.rippleAt(x, y), { x: cx, y: cy });
+  await recorder.advance(200);
+  await page.evaluate(({ x, y, l }) => window.__lensCam.rippleAt(x, y, l), { x: cx, y: cy, l: light });
   await el.evaluate((node) => node.click());
-  await waitFrames(page, 3);
+  await recorder.advance(160);
 }
 
-export async function smoothPause(ms) {
-  await wait(ms);
+export async function smoothPause(recorder, ms) {
+  await recorder.advance(ms);
 }
 
-export async function scrollFullPage(page, { bottomPause = 200, downMs = 1350, upMs = 280, returnTop = true } = {}) {
+export async function scrollFullPage(
+  page,
+  recorder,
+  { bottomPause = 180, downMs = 1300, upMs = 300, returnTop = true } = {},
+) {
   const { maxScroll } = await page.evaluate(() => window.__lensCam.getScrollMetrics());
   if (maxScroll < 40) return;
 
-  // Single continuous glide from top to bottom with zero mid-page stops.
   await page.evaluate(({ dest, dur }) => window.__lensCam.smoothScrollTo(dest, dur, 'sine'), {
     dest: maxScroll,
-    dur: Math.max(700, downMs),
+    dur: Math.max(600, downMs),
   });
-  await waitFrames(page, 2);
-  if (bottomPause > 0) await wait(bottomPause);
+  await recorder.advance(Math.max(600, downMs));
+  if (bottomPause > 0) await recorder.advance(bottomPause);
 
-  // Fast, snappy whip back to the top when returning to click navigation.
   if (returnTop) {
     await page.evaluate((dur) => window.__lensCam.smoothScrollTo(0, dur, 'out'), upMs);
-    await waitFrames(page, 2);
-    await wait(60);
+    await recorder.advance(upMs + 60);
   }
 }

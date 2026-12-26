@@ -27,6 +27,10 @@ export const CAMERA_INIT_SCRIPT = () => {
   let cursor = { x: 960, y: 540 };
   let cursorAnim = null;
   let rafId = null;
+  let scrollAnim = null;
+  let ripples = [];
+  let captionState = { visible: false, opacity: 0, yOffset: 10, targetOpacity: 0, targetY: 10 };
+  let vignetteOpacity = 0;
 
   const ensureStage = () => {
     if (document.getElementById('lens-overlay-root')) return;
@@ -179,10 +183,6 @@ export const CAMERA_INIT_SCRIPT = () => {
         inset: 0;
         opacity: 0;
         background: radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.34) 100%);
-        transition: opacity 280ms ease;
-      }
-      #lens-vignette.active {
-        opacity: 1;
       }
       #lens-cursor {
         position: fixed;
@@ -205,17 +205,10 @@ export const CAMERA_INIT_SCRIPT = () => {
         background: rgba(17, 17, 17, 0.16);
         transform: scale(0.35);
         opacity: 0.95;
-        animation: lensRippleOut 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
       .lens-ripple.light {
-        border-color: #fafafa;
-        background: rgba(255, 255, 255, 0.22);
-      }
-      @keyframes lensRippleOut {
-        to {
-          transform: scale(3.4);
-          opacity: 0;
-        }
+        border-color: #e5e5e5;
+        background: rgba(255, 255, 255, 0.18);
       }
       #lens-caption {
         position: fixed;
@@ -238,11 +231,6 @@ export const CAMERA_INIT_SCRIPT = () => {
         font-weight: 500;
         letter-spacing: -0.01em;
         box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
-        transition: opacity 260ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      #lens-caption.visible {
-        opacity: 1;
-        transform: translate(-50%, 0);
       }
       #lens-caption-tag {
         padding: 3px 9px;
@@ -345,6 +333,21 @@ export const CAMERA_INIT_SCRIPT = () => {
       if (p >= 1) anim = null;
     }
 
+    if (scrollAnim) {
+      const p = clamp((now - scrollAnim.start) / Math.max(1, scrollAnim.duration), 0, 1);
+      const easeSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+      const e =
+        scrollAnim.ease === 'out'
+          ? easeOutExpo(p)
+          : scrollAnim.ease === 'sine'
+            ? easeSine(p)
+            : easeInOutCubic(p);
+      const nextY = scrollAnim.fromY + (scrollAnim.toY - scrollAnim.fromY) * e;
+      if (scrollAnim.host) scrollAnim.host.scrollTop = nextY;
+      else window.scrollTo({ top: nextY, behavior: 'instant' });
+      if (p >= 1) scrollAnim = null;
+    }
+
     if (cursorAnim) {
       const p = clamp((now - cursorAnim.start) / Math.max(1, cursorAnim.duration), 0, 1);
       const e = easeOutExpo(p);
@@ -353,16 +356,10 @@ export const CAMERA_INIT_SCRIPT = () => {
       if (p >= 1) cursorAnim = null;
     }
 
-    // Subtle low-angle gimbal breathing drift applies in source mode only.
-    const driftFactor = isSourceMode() ? clamp(1.35 - cam.screenScale, 0, 1) : 0;
-    const t = now * 0.0011;
-    const driftRx = Math.sin(t * 0.9) * 0.48 * driftFactor;
-    const driftRy = Math.cos(t * 0.72) * 0.85 * driftFactor;
-    const driftY = Math.sin(t * 0.65) * 3.5 * driftFactor;
-
+    // Flat crisp 2D zoom camera for both web and source modes.
     const rig = getRig();
     if (rig) {
-      rig.style.transform = `translate3d(${cam.rigX.toFixed(2)}px, ${(cam.rigY + driftY).toFixed(2)}px, 0) scale(${cam.rigScale.toFixed(4)}) rotateX(${(cam.rx + driftRx).toFixed(3)}deg) rotateY(${(cam.ry + driftRy).toFixed(3)}deg) rotateZ(${cam.rz.toFixed(3)}deg)`;
+      rig.style.transform = `translate3d(${cam.rigX.toFixed(2)}px, ${cam.rigY.toFixed(2)}px, 0) scale(${cam.rigScale.toFixed(4)})`;
     }
 
     const zoomPlane = getZoomPlane();
@@ -375,9 +372,33 @@ export const CAMERA_INIT_SCRIPT = () => {
       cursorEl.style.transform = `translate3d(${(cursor.x - 5).toFixed(1)}px, ${(cursor.y - 3).toFixed(1)}px, 0)`;
     }
 
+    const targetVig = cam.screenScale > 1.24 ? (isSourceMode() ? 0.5 : 0.88) : 0;
+    vignetteOpacity += (targetVig - vignetteOpacity) * 0.22;
+    if (Math.abs(targetVig - vignetteOpacity) < 0.005) vignetteOpacity = targetVig;
     const vignette = document.getElementById('lens-vignette');
     if (vignette) {
-      vignette.classList.toggle('active', cam.screenScale > 1.32);
+      vignette.style.opacity = vignetteOpacity.toFixed(3);
+    }
+
+    captionState.opacity += (captionState.targetOpacity - captionState.opacity) * 0.24;
+    captionState.yOffset += (captionState.targetY - captionState.yOffset) * 0.24;
+    const capEl = document.getElementById('lens-caption');
+    if (capEl) {
+      capEl.style.opacity = captionState.opacity.toFixed(3);
+      capEl.style.transform = `translate(-50%, ${captionState.yOffset.toFixed(2)}px)`;
+    }
+
+    if (ripples.length > 0) {
+      const remaining = [];
+      for (const r of ripples) {
+        const p = clamp((now - r.start) / 460, 0, 1);
+        const e = easeOutExpo(p);
+        r.el.style.transform = `scale(${(0.35 + e * 3.05).toFixed(3)})`;
+        r.el.style.opacity = (0.95 * (1 - p)).toFixed(3);
+        if (p >= 1) r.el.remove();
+        else remaining.push(r);
+      }
+      ripples = remaining;
     }
 
     rafId = window.requestAnimationFrame(renderFrame);
@@ -457,22 +478,19 @@ export const CAMERA_INIT_SCRIPT = () => {
         ? Math.max(0, host.scrollHeight - host.clientHeight)
         : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const destY = clamp(targetY, 0, maxY);
-      if (Math.abs(destY - startY) < 4) return Promise.resolve(destY);
-      const easeSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
-      return new Promise((resolve) => {
-        const start = performance.now();
-        const dur = Math.max(80, durationMs);
-        const step = (now) => {
-          const p = clamp((now - start) / dur, 0, 1);
-          const e = ease === 'out' ? easeOutExpo(p) : ease === 'sine' ? easeSine(p) : easeInOutCubic(p);
-          const nextY = startY + (destY - startY) * e;
-          if (host) host.scrollTop = nextY;
-          else window.scrollTo({ top: nextY, behavior: 'instant' });
-          if (p < 1) window.requestAnimationFrame(step);
-          else resolve(destY);
-        };
-        window.requestAnimationFrame(step);
-      });
+      if (Math.abs(destY - startY) < 4) {
+        scrollAnim = null;
+        return destY;
+      }
+      scrollAnim = {
+        start: performance.now(),
+        duration: Math.max(80, durationMs),
+        ease,
+        fromY: startY,
+        toY: destY,
+        host,
+      };
+      return destY;
     },
     focusElement(selector, scale = 1.9, durationMs = 680, verticalBias = 0.46, anchorX = 'center') {
       ensureStage();
@@ -493,25 +511,15 @@ export const CAMERA_INIT_SCRIPT = () => {
       const tx = clamp(targetScreenX - cx * scale, vw - vw * scale, 0);
       const ty = clamp(vh * verticalBias - cy * scale, vh - vh * scale, 0);
       animateCamTo(
-        isSourceMode()
-          ? {
-              rigScale: Math.max(restPose.rigScale, Math.min(1.36, restPose.rigScale + (scale - 1) * 0.16)),
-              rx: Math.max(6.5, restPose.rx - (scale - 1) * 3.0),
-              ry: restPose.ry * 0.45,
-              rigY: restPose.rigY,
-              screenScale: scale,
-              tx,
-              ty,
-            }
-          : {
-              rigScale: 1,
-              rx: 0,
-              ry: 0,
-              rigY: 0,
-              screenScale: scale,
-              tx,
-              ty,
-            },
+        {
+          rigScale: 1,
+          rx: 0,
+          ry: 0,
+          rigY: 0,
+          screenScale: scale,
+          tx,
+          ty,
+        },
         durationMs,
         'inout',
       );
@@ -544,7 +552,7 @@ export const CAMERA_INIT_SCRIPT = () => {
       dot.style.left = `${x}px`;
       dot.style.top = `${y}px`;
       overlay.appendChild(dot);
-      window.setTimeout(() => dot.remove(), 520);
+      ripples.push({ el: dot, start: performance.now() });
     },
     setCaption(tag, text) {
       ensureStage();
@@ -554,11 +562,14 @@ export const CAMERA_INIT_SCRIPT = () => {
       if (!el || !tagEl || !textEl) return;
       tagEl.textContent = tag;
       textEl.textContent = text;
-      el.classList.add('visible');
+      captionState.visible = true;
+      captionState.targetOpacity = 1;
+      captionState.targetY = 0;
     },
     clearCaption() {
-      const el = document.getElementById('lens-caption');
-      if (el) el.classList.remove('visible');
+      captionState.visible = false;
+      captionState.targetOpacity = 0;
+      captionState.targetY = 10;
     },
   };
 };

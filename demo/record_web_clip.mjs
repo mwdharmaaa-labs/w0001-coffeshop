@@ -1,5 +1,4 @@
 import { createRequire } from 'node:module';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   clearCaption,
@@ -12,6 +11,7 @@ import {
   zoomOut,
 } from './actor.mjs';
 import { CAMERA_INIT_SCRIPT } from './camera_runtime.mjs';
+import { createFrameRecorder, VIRTUAL_CLOCK_INIT_SCRIPT } from './virtual_clock.mjs';
 
 const require = createRequire('/work/package.json');
 const { chromium } = require('playwright');
@@ -21,57 +21,37 @@ const OUT_DIR =
   process.env.OUT_DIR ||
   path.resolve(process.cwd(), '../../../mlabpublications', path.basename(process.cwd()), 'yt');
 const FRAMES_DIR = path.join(OUT_DIR, '.frames-web');
+const STILLS_DIR = path.join(OUT_DIR, 'stills');
+const VIDEO_FPS = Number(process.env.VIDEO_FPS || 60);
 
-async function cinematicNavLoop(page, navId, tag, caption, onZoomMark) {
+async function cinematicNavLoop(page, recorder, navId, tag, caption, onZoomMark) {
   const selector = `[data-nav-target="${navId}"]`;
   await setCaption(page, tag, caption);
-  await Promise.all([
-    page.evaluate(() => window.__lensCam.smoothScrollTo(0, 460, 'out')),
-    zoomIn(page, selector, 2.35, 580, 0.22, 'center'),
-  ]);
-  await smoothPause(120);
-  if (onZoomMark) onZoomMark();
-  await clickWithRipple(page, selector);
-  await smoothPause(120);
-  await zoomOut(page, 540);
+  await page.evaluate(() => window.__lensCam.smoothScrollTo(0, 420, 'out'));
+  await zoomIn(page, recorder, selector, 2.25, 520, 0.22, 'center');
+  if (onZoomMark) await onZoomMark();
+  await clickWithRipple(page, recorder, selector);
+  await zoomOut(page, recorder, 480);
 }
 
 async function main() {
-  await rm(FRAMES_DIR, { recursive: true, force: true });
-  await mkdir(FRAMES_DIR, { recursive: true });
-
   const browser = await chromium.launch({
     headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--force-device-scale-factor=2'],
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
   });
-  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
+  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
+  await page.addInitScript(VIRTUAL_CLOCK_INIT_SCRIPT);
   await page.addInitScript(CAMERA_INIT_SCRIPT);
 
   const client = await context.newCDPSession(page);
-  const frames = [];
-  const stillMarks = [];
-  let seq = 0;
-  let firstTs = null;
-  let recording = false;
-
-  const markStill = (name) => {
-    const last = frames[frames.length - 1];
-    stillMarks.push({
-      name,
-      sec: last && firstTs !== null ? Number((last.tMs - firstTs) / 1000).toFixed(3) : '0.500',
-      file: last ? last.fileName : null,
-    });
-  };
-
-  client.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
-    try { await client.send('Page.screencastFrameAck', { sessionId }); } catch { return; }
-    if (!recording) return;
-    const tMs = metadata?.timestamp ? metadata.timestamp * 1000 : performance.now();
-    if (firstTs === null) firstTs = tMs;
-    const fileName = `f-${String(++seq).padStart(5, '0')}.png`;
-    await writeFile(path.join(FRAMES_DIR, fileName), Buffer.from(data, 'base64'));
-    frames.push({ fileName, tMs });
+  const recorder = await createFrameRecorder({
+    page,
+    client,
+    framesDir: FRAMES_DIR,
+    stillsDir: STILLS_DIR,
+    fps: VIDEO_FPS,
+    quality: 96,
   });
 
   await page.goto(APP_URL, { waitUntil: 'domcontentloaded' });
@@ -84,28 +64,20 @@ async function main() {
   });
   await waitFrames(page, 4);
 
-  recording = true;
-  await client.send('Page.startScreencast', {
-    format: 'png',
-    maxWidth: 1920,
-    maxHeight: 1080,
-    everyNthFrame: 1,
-  });
-
-  // Hero low-angle landing shot + full-page scroll review
+  // Hero landing + full-page scroll
   await setCaption(page, '01 HOME', 'Kroma Coffee specialty roastery and cafe');
-  await smoothPause(1100);
-  markStill('web-01-home');
-  await scrollFullPage(page, { downMs: 1450, bottomPause: 180, returnTop: false });
+  await smoothPause(recorder, 700);
+  await recorder.saveStill('web-01-home');
+  await scrollFullPage(page, recorder, { downMs: 1150, bottomPause: 160, returnTop: false });
 
-  // Menu navigation (scrolls up while zooming into Menu tab, then clicks) + full-page scroll review
-  await cinematicNavLoop(page, 'menu', '02 MENU', 'Smooth push-in on Menu tab, click, and glide back', () => {
-    markStill('web-02a-zoom-menu');
+  // Menu tab + scroll
+  await cinematicNavLoop(page, recorder, 'menu', '02 MENU', 'Smooth zoom on Menu tab, click, and pull back', async () => {
+    await recorder.saveStill('web-02a-zoom-menu');
   });
   await page.locator('[data-page="menu"]').waitFor({ state: 'visible' });
-  await smoothPause(650);
-  markStill('web-02-menu');
-  await scrollFullPage(page, { downMs: 1550, bottomPause: 180, returnTop: false });
+  await smoothPause(recorder, 420);
+  await recorder.saveStill('web-02-menu');
+  await scrollFullPage(page, recorder, { downMs: 1200, bottomPause: 160, returnTop: false });
 
   // Customize drink flow
   await setCaption(page, '03 CUSTOMIZE', 'Focusing on Obsidian Flat White customize control');
@@ -113,87 +85,80 @@ async function main() {
     el.scrollIntoView({ behavior: 'instant', block: 'center' });
   });
   await waitFrames(page, 2);
-  await zoomIn(page, '[data-testid="customize-obsidian-flat-white"]', 1.95, 650, 0.5);
-  await clickWithRipple(page, '[data-testid="customize-obsidian-flat-white"]');
-  await zoomOut(page, 560);
+  await zoomIn(page, recorder, '[data-testid="customize-obsidian-flat-white"]', 1.9, 560, 0.5);
+  await clickWithRipple(page, recorder, '[data-testid="customize-obsidian-flat-white"]');
+  await zoomOut(page, recorder, 480);
   await page.locator('[data-testid="customize-modal"]').waitFor({ state: 'visible' });
-  await clickWithRipple(page, '[data-testid="size-large"]');
-  await clickWithRipple(page, '[data-testid="extra-shot-checkbox"]');
+  await clickWithRipple(page, recorder, '[data-testid="size-large"]');
+  await clickWithRipple(page, recorder, '[data-testid="extra-shot-checkbox"]');
   await setCaption(page, '03 CUSTOMIZE', 'Large 16 oz plus extra ristretto shot updates live total');
-  await smoothPause(1050);
-  markStill('web-03-customize');
-  await clickWithRipple(page, '[data-testid="confirm-customize-btn"]');
-  await smoothPause(500);
+  await smoothPause(recorder, 650);
+  await recorder.saveStill('web-03-customize');
+  await clickWithRipple(page, recorder, '[data-testid="confirm-customize-btn"]');
+  await smoothPause(recorder, 320);
 
   // Cart & promo flow
-  await cinematicNavLoop(page, 'cart', '04 CART', 'Open order drawer with updated item badge');
+  await cinematicNavLoop(page, recorder, 'cart', '04 CART', 'Open order drawer with updated item badge');
   await page.locator('[data-testid="cart-drawer"]').waitFor({ state: 'visible' });
-  await smoothPause(300);
+  await smoothPause(recorder, 220);
   await setCaption(page, '04 PROMO', 'Focusing on promo code input and live order summary');
-  await zoomIn(page, '[data-testid="promo-input"]', 1.85, 650, 0.36, 'right');
-  await page.locator('[data-testid="promo-input"]').evaluate((el) => el.focus());
-  await page.locator('[data-testid="promo-input"]').pressSequentially('KROMA10', { delay: 75 });
-  await smoothPause(260);
-  await clickWithRipple(page, '[data-testid="apply-promo-btn"]');
+  await zoomIn(page, recorder, '[data-testid="promo-input"]', 1.85, 560, 0.36, 'right');
+  const promoInput = page.locator('[data-testid="promo-input"]');
+  await promoInput.evaluate((el) => el.focus());
+  for (const ch of 'KROMA10') {
+    await promoInput.press(ch);
+    await smoothPause(recorder, 65);
+  }
+  await smoothPause(recorder, 180);
+  await clickWithRipple(page, recorder, '[data-testid="apply-promo-btn"]');
   await setCaption(page, '04 PROMO', 'KROMA10 applies 10% discount with live tax recalculation');
-  await smoothPause(1150);
-  markStill('web-04-cart-promo');
+  await smoothPause(recorder, 700);
+  await recorder.saveStill('web-04-cart-promo');
 
-  await clickWithRipple(page, '[data-testid="proceed-checkout-btn"]');
-  await zoomOut(page, 600);
+  await clickWithRipple(page, recorder, '[data-testid="proceed-checkout-btn"]');
+  await zoomOut(page, recorder, 500);
   await page.locator('[data-testid="checkout-name-input"]').fill('Alex Rivera');
-  await clickWithRipple(page, '[data-testid="confirm-order-btn"]');
+  await clickWithRipple(page, recorder, '[data-testid="confirm-order-btn"]');
   await page.locator('[data-testid="order-receipt"]').waitFor({ state: 'visible' });
   await setCaption(page, '05 CHECKOUT', 'Order confirmed with unique receipt ID');
-  await smoothPause(1250);
-  markStill('web-05-receipt');
+  await smoothPause(recorder, 750);
+  await recorder.saveStill('web-05-receipt');
   await page.getByRole('button', { name: 'Continue browsing' }).evaluate((el) => el.click());
-  await smoothPause(380);
+  await smoothPause(recorder, 260);
 
-  // Roasts tab + full-page scroll review
-  await cinematicNavLoop(page, 'roasts', '06 ROASTS', 'Single-origin whole bean roasts catalog');
+  // Roasts tab
+  await cinematicNavLoop(page, recorder, 'roasts', '06 ROASTS', 'Single-origin whole bean roasts catalog');
   await page.locator('[data-page="roasts"]').waitFor({ state: 'visible' });
-  await smoothPause(650);
-  markStill('web-06-roasts');
-  await scrollFullPage(page, { downMs: 1450, bottomPause: 180, returnTop: false });
+  await smoothPause(recorder, 420);
+  await recorder.saveStill('web-06-roasts');
+  await scrollFullPage(page, recorder, { downMs: 1150, bottomPause: 160, returnTop: false });
 
-  // Locations tab + full-page scroll review + quick reservation
-  await cinematicNavLoop(page, 'locations', '07 LOCATIONS', 'Reserve a cafe table across flagship spaces');
+  // Locations tab + reservation
+  await cinematicNavLoop(page, recorder, 'locations', '07 LOCATIONS', 'Reserve a cafe table across flagship spaces');
   await page.locator('[data-page="locations"]').waitFor({ state: 'visible' });
-  await smoothPause(600);
-  await scrollFullPage(page, { downMs: 1350, bottomPause: 180, upMs: 280, returnTop: false });
+  await smoothPause(recorder, 380);
+  await scrollFullPage(page, recorder, { downMs: 1050, bottomPause: 140, returnTop: false });
   await page.locator('[data-testid="reserve-name-input"]').evaluate((el) => {
     el.scrollIntoView({ behavior: 'instant', block: 'center' });
   });
   await waitFrames(page, 2);
   await page.locator('[data-testid="reserve-name-input"]').fill('Samira Chen');
-  await clickWithRipple(page, '[data-testid="reserve-submit-btn"]');
+  await clickWithRipple(page, recorder, '[data-testid="reserve-submit-btn"]');
   await page.locator('[data-testid="reservation-confirmed"]').waitFor({ state: 'visible' });
-  await smoothPause(900);
-  markStill('web-07-locations');
+  await smoothPause(recorder, 550);
+  await recorder.saveStill('web-07-locations');
 
-  // About tab + full-page scroll review + clean closing hold
-  await cinematicNavLoop(page, 'about', '08 ABOUT', 'Closing the tour with the studio story');
+  // About tab + clean closing
+  await cinematicNavLoop(page, recorder, 'about', '08 ABOUT', 'Closing the tour with the studio story');
   await page.locator('[data-page="about"]').waitFor({ state: 'visible' });
-  await smoothPause(650);
-  await scrollFullPage(page, { downMs: 1450, bottomPause: 180, upMs: 280, returnTop: true });
+  await smoothPause(recorder, 400);
+  await scrollFullPage(page, recorder, { downMs: 1100, bottomPause: 140, upMs: 280, returnTop: true });
   await clearCaption(page);
-  await smoothPause(800);
+  await smoothPause(recorder, 550);
 
-  recording = false;
-  await client.send('Page.stopScreencast');
   await browser.close();
-
-  const lines = [];
-  for (let i = 0; i < frames.length; i += 1) {
-    const rawDur = frames[i + 1] ? (frames[i + 1].tMs - frames[i].tMs) / 1000 : 0.25;
-    const dur = Math.max(0.016, Math.min(rawDur, 1.5));
-    lines.push(`file '${frames[i].fileName}'`, `duration ${dur.toFixed(5)}`);
-  }
-  lines.push(`file '${frames[frames.length - 1].fileName}'`);
-  await writeFile(path.join(FRAMES_DIR, 'concat.txt'), `${lines.join('\n')}\n`, 'utf8');
-  await writeFile(path.join(FRAMES_DIR, 'stills.json'), JSON.stringify(stillMarks, null, 2), 'utf8');
-  console.log(`[OK] Clip 1 captured: ${frames.length} frames, ${stillMarks.length} still marks`);
+  const s = recorder.stats();
+  console.log(`[OK] Clip 1 captured: ${s.frameCount} locked ${VIDEO_FPS}fps frames (${s.durationSec.toFixed(2)}s), ${s.stillCount} PNG stills`);
 }
 
 main().catch((err) => { console.error('[x] Clip 1 failed:', err); process.exit(1); });

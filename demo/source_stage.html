@@ -3,361 +3,616 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kroma Coffee Curated Source Review</title>
+    <title>typeshi - w0001-coffeshop</title>
     <style>
-      * { box-sizing: border-box; }
+      :root {
+        --canvas: #0a0a0a;
+        --panel: #101010;
+        --surface: #151515;
+        --ink: #e5e5e5;
+        --soft: #a3a3a3;
+        --muted: #737373;
+        --line: #242424;
+        --line-strong: #3d3d3d;
+        --chip: #1a1a1a;
+        --chip-strong: #262626;
+        --gutter: #555555;
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
       html, body {
-        margin: 0;
-        padding: 0;
         width: 1920px;
         height: 1080px;
-        background: #070709;
-        color: #f4f4f5;
-        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         overflow: hidden;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
       }
       #source-studio-bg {
         position: fixed;
         inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        perspective: 1750px;
-        perspective-origin: 50% 64%;
-        background:
-          radial-gradient(ellipse 120% 62% at 50% 96%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.02) 38%, transparent 72%),
-          radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255, 255, 255, 0.045) 0%, transparent 65%),
-          linear-gradient(180deg, #0b0b0e 0%, #070709 68%, #0e0e12 100%);
-      }
-      #source-desk-horizon {
-        position: fixed;
-        left: -10%;
-        right: -10%;
-        bottom: -240px;
-        height: 420px;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-        background:
-          radial-gradient(ellipse 60% 45% at 50% 0%, rgba(255, 255, 255, 0.09) 0%, transparent 70%),
-          linear-gradient(180deg, rgba(24, 24, 28, 0.72) 0%, rgba(6, 6, 8, 0.98) 100%);
-        transform: rotateX(72deg);
-        transform-origin: 50% 0%;
-        pointer-events: none;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--canvas);
       }
       #source-laptop-rig {
         position: relative;
         width: 1920px;
         height: 1080px;
-        transform-style: preserve-3d;
-        transform-origin: 50% 56%;
-      }
-      .laptop-lid {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        padding: 0;
-        border-radius: 0;
-        background: #0d0d10;
-      }
-      .webcam-dot,
-      .laptop-base {
-        display: none;
-      }
-      .screen-bezel {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        border-radius: 0;
-        overflow: hidden;
-        background: #0c0c0f;
+        transform-origin: 0 0;
       }
       #source-screen-zoom {
         position: relative;
-        width: 100%;
-        height: 100%;
-        transform-origin: 0 0;
-        display: flex;
-        align-items: stretch;
-        justify-content: stretch;
-        background:
-          radial-gradient(ellipse 95% 65% at 50% 10%, rgba(255, 255, 255, 0.04) 0%, transparent 62%),
-          radial-gradient(ellipse 85% 55% at 50% 95%, rgba(255, 255, 255, 0.03) 0%, transparent 68%),
-          linear-gradient(180deg, #101014 0%, #0b0b0e 55%, #0f0f13 100%);
-      }
-      .screen-glare {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background:
-          radial-gradient(circle at center, transparent 68%, rgba(0, 0, 0, 0.22) 100%);
-      }
-      .shell {
         width: 1920px;
         height: 1080px;
-        border-radius: 0;
-        border: none;
-        background: transparent;
-        box-shadow: none;
-        overflow: hidden;
+        transform-origin: 0 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--canvas);
+      }
+
+      /* Top Titlebar matching Typeshi desktop app */
+      .titlebar {
+        height: 46px;
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+      }
+      .tb-left, .tb-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand-mark {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        background: var(--ink);
+        color: var(--canvas);
+        display: grid;
+        place-items: center;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+      .brand-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--ink);
+        letter-spacing: -0.01em;
+      }
+      .brand-sub {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      .tb-divider {
+        width: 1px;
+        height: 18px;
+        background: var(--line);
+        margin: 0 2px;
+      }
+      .ws-chip {
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--soft);
+        font-family: var(--font-mono);
+      }
+      .tb-btn {
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 7px;
+        border: 1px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--soft);
+      }
+      .tb-btn.active {
+        background: var(--surface);
+        border-color: var(--line);
+        color: var(--ink);
+      }
+      .rec-pill {
+        height: 26px;
+        padding: 0 11px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink);
+      }
+      .rec-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 9999px;
+        background: #f97066;
+      }
+
+      /* 3-column Workspace matching Typeshi */
+      .workspace {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+      }
+
+      /* Left Explorer */
+      .explorer {
+        width: 290px;
+        flex: none;
+        background: var(--panel);
+        border-right: 1px solid var(--line);
         display: flex;
         flex-direction: column;
       }
-      .chrome {
-        display: none;
-      }
-      .dots { display: flex; gap: 8px; }
-      .dot { width: 11px; height: 11px; border-radius: 9999px; background: #2e2e34; }
-      .title { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13.5px; color: #b4b4bc; }
-      .badge {
-        font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 11px;
-        color: #f4f4f5;
-        background: #232329;
-        padding: 5px 12px;
-        border-radius: 9999px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-      .viewport { position: relative; flex: 1; overflow: hidden; }
-      .track {
-        display: flex;
-        width: 200%;
-        height: 100%;
-        transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      .track.code-active { transform: translateX(-50%); }
-      .pane { width: 50%; height: 100%; padding: 138px 250px 142px; overflow: hidden; display: flex; flex-direction: column; }
-      .tree-header {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        margin-bottom: 28px;
-        padding-bottom: 18px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      }
-      .tree-kicker {
-        font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 11.5px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: #8b8b95;
-        margin-bottom: 8px;
-      }
-      .tree-header h2 { margin: 0; font-size: 28px; font-weight: 600; color: #fafafa; letter-spacing: -0.025em; }
-      .tree-count { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; color: #a1a1aa; }
-      .tree-list { display: flex; flex-direction: column; gap: 16px; }
-      .excerpt-card {
+      .panel-header {
+        height: 40px;
+        flex: none;
+        padding: 0 14px;
+        border-bottom: 1px solid var(--line);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 26px 28px;
-        border-radius: 16px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        background: linear-gradient(180deg, #19191d 0%, #151518 100%);
-        opacity: 0;
-        transform: translateY(16px);
-        transition: border-color 260ms ease, background 260ms ease, opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
       }
-      .excerpt-card.reveal { opacity: 1; transform: translateY(0); }
-      .excerpt-card.active {
-        border-color: rgba(255, 255, 255, 0.48);
-        background: linear-gradient(180deg, #222228 0%, #1b1b20 100%);
-      }
-      .card-left { display: flex; flex-direction: column; gap: 8px; }
-      .card-role {
-        font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 11px;
+      .panel-label {
+        font-size: 10.5px;
+        font-weight: 600;
         letter-spacing: 0.1em;
-        color: #a1a1aa;
         text-transform: uppercase;
+        color: var(--muted);
       }
-      .card-path { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 20px; color: #fafafa; font-weight: 500; }
-      .card-desc { font-size: 15px; color: #b4b4bc; }
-      .card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-      .card-lines {
-        font-family: "JetBrains Mono", ui-monospace, monospace;
+      .tree {
+        padding: 12px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-family: var(--font-mono);
         font-size: 12.5px;
-        color: #d4d4d8;
-        padding: 5px 12px;
-        border-radius: 9999px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.09);
       }
-      .card-idx { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; color: #71717a; }
-      .code-head {
+      .tree-folder {
+        height: 30px;
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .tree-item {
+        height: 36px;
+        padding: 0 10px 0 22px;
+        border-radius: 8px;
+        border: 1px solid transparent;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding-bottom: 14px;
-        font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 14px;
+        color: var(--soft);
       }
-      .code-meta-left { display: flex; align-items: center; gap: 12px; }
-      .code-role-pill {
-        padding: 4px 10px;
-        border-radius: 9999px;
-        background: rgba(255, 255, 255, 0.1);
-        color: #fafafa;
-        font-size: 11px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+      .tree-item.dim {
+        color: #4f4f4f;
+        height: 28px;
+        font-size: 11.5px;
       }
-      .code-range { color: #a1a1aa; font-size: 13px; }
-      .code-bar { height: 2px; width: 100%; background: rgba(255, 255, 255, 0.08); margin-bottom: 26px; overflow: hidden; }
-      .code-bar-fill { height: 100%; width: 0%; background: #fafafa; }
-      .code-body {
-        font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 17px;
-        line-height: 1.5;
-        white-space: pre;
-        color: #f4f4f5;
-        flex: 1;
+      .tree-item.active {
+        background: var(--chip-strong);
+        border-color: var(--line-strong);
+        color: var(--ink);
+      }
+      .tree-item-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
         overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tree-badge {
+        font-size: 9.5px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: var(--chip);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .tree-item.active .tree-badge {
+        background: #303030;
+        border-color: #484848;
+        color: var(--ink);
+      }
+
+      /* Center Code Stage */
+      .editor-col {
+        flex: 1;
+        min-width: 0;
+        background: var(--canvas);
+        display: flex;
+        flex-direction: column;
+      }
+      .tab-bar {
+        height: 40px;
+        flex: none;
+        display: flex;
+        align-items: stretch;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+      }
+      .tab {
+        padding: 0 16px;
+        border-right: 1px solid var(--line);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        color: var(--muted);
+        position: relative;
+      }
+      .tab.active {
+        background: var(--canvas);
+        color: var(--ink);
+      }
+      .tab.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 2px;
+        background: var(--ink);
+      }
+      .editor-canvas {
+        flex: 1;
+        min-height: 0;
+        padding: 26px 40px 32px;
         display: flex;
         flex-direction: column;
         justify-content: center;
+        position: relative;
       }
-      .code-body.compact {
-        font-size: 15px;
-        line-height: 1.4;
+      .pill-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      .pill-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .chip {
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 5px;
+        border: 1px solid var(--line);
+        background: var(--chip);
+        color: var(--soft);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .chip-strong {
+        background: var(--chip-strong);
+        border-color: var(--line-strong);
+        color: var(--ink);
+      }
+      .progress-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .progress-track {
+        width: 110px;
+        height: 3px;
+        border-radius: 9999px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--ink);
+      }
+      .code-frame {
+        padding: 22px 24px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #0d0d0d;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
       }
       .code-line {
         display: flex;
         align-items: center;
-        min-height: 24px;
-        padding: 0 10px 0 6px;
-        border-radius: 6px;
+        min-height: 28px;
+        padding: 0 12px 0 4px;
+        border-left: 2px solid transparent;
+        border-radius: 0 4px 4px 0;
+        font-family: var(--font-mono);
+        font-size: 16.5px;
+        line-height: 1.55;
+        white-space: pre;
       }
-      .code-body.compact .code-line {
-        min-height: 20px;
+      .code-line.compact {
+        min-height: 23px;
+        font-size: 14.5px;
+        line-height: 1.4;
       }
       .code-line.crucial {
-        background: rgba(255, 255, 255, 0.055);
-        box-shadow: inset 2.5px 0 0 rgba(255, 255, 255, 0.72);
+        background: rgba(255, 255, 255, 0.032);
+        border-left-color: rgba(255, 255, 255, 0.38);
       }
-      .code-line.skeleton {
-        opacity: 0.9;
+      .code-line.typing-active {
+        background: rgba(255, 255, 255, 0.068);
+        border-left-color: #f5f5f5;
       }
-      .code-line.skeleton .ln {
-        color: #36363d;
+      .code-line.context {
+        opacity: 0.38;
       }
-      .skel-wrap {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        height: 100%;
+      .ln {
+        width: 44px;
+        flex: none;
+        text-align: right;
+        padding-right: 18px;
+        color: var(--gutter);
+        font-size: 12px;
+        user-select: none;
       }
-      .skel-bar {
-        display: inline-block;
-        height: 8px;
-        border-radius: 9999px;
-        background: linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.115) 55%, rgba(255, 255, 255, 0.07) 100%);
+      .code-text {
+        color: #d4d4d4;
       }
-      .code-body.compact .skel-bar {
-        height: 7px;
-      }
-      .skel-indent {
-        display: inline-block;
-        flex-shrink: 0;
-      }
-      .ln { width: 42px; text-align: right; margin-right: 22px; color: #63636e; user-select: none; flex-shrink: 0; }
-      .code-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding-top: 16px;
-        border-top: 1px solid rgba(255, 255, 255, 0.07);
-        font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 12.5px;
-        color: #8b8b95;
-      }
-      .tk-kw { color: #ffffff; font-weight: 600; }
-      .tk-str { color: #b4b4bc; }
-      .tk-type { color: #f4f4f5; }
-      .tk-num { color: #d4d4d8; }
-      .tk-punct { color: #71717a; }
+
+      /* Typeshi Monochrome Syntax Tokens */
+      .tok-kw { color: #f5f5f5; font-weight: 600; }
+      .tok-str { color: #a3a3a3; }
+      .tok-num { color: #b0b0b0; }
+      .tok-comment { color: #6b6b6b; font-style: italic; }
+      .tok-type { color: #ededed; }
+      .tok-punct { color: #9a9a9a; }
+      .tok-pending { color: #404040; }
+
       .caret {
         display: inline-block;
         width: 2.5px;
         height: 20px;
-        background: #ffffff;
-        vertical-align: middle;
-        margin-left: 2px;
-        animation: blink 820ms steps(1, end) infinite;
+        margin: 0 1px;
+        vertical-align: -4px;
+        background: #f5f5f5;
+        border-radius: 1px;
       }
-      @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+      /* Right Reference Pane matching Typeshi */
+      .reference {
+        width: 410px;
+        flex: none;
+        background: var(--panel);
+        border-left: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+      }
+      .ref-body {
+        flex: 1;
+        min-height: 0;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        overflow: hidden;
+      }
+      .ref-meta-card {
+        padding: 14px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .ref-role {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      .ref-path {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        color: var(--ink);
+        word-break: break-all;
+      }
+      .ref-desc {
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--soft);
+      }
+      .ref-code-preview {
+        flex: 1;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--canvas);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.55;
+        color: #7a7a7a;
+        overflow: hidden;
+        white-space: pre;
+      }
+      .ref-line {
+        display: flex;
+        gap: 12px;
+      }
+      .ref-line.focus {
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.04);
+        margin: 0 -14px;
+        padding: 0 14px;
+      }
+      .ref-ln {
+        width: 24px;
+        text-align: right;
+        color: #444;
+        flex: none;
+      }
+
+      /* Bottom Statusbar */
+      .statusbar {
+        height: 28px;
+        flex: none;
+        padding: 0 14px;
+        background: var(--panel);
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .sb-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+      }
     </style>
   </head>
   <body data-cinema-mode="source">
     <div id="source-studio-bg">
-      <div id="source-desk-horizon" aria-hidden="true"></div>
       <div id="source-laptop-rig">
-        <div class="laptop-lid">
-          <div class="webcam-dot" aria-hidden="true"></div>
-          <div class="screen-bezel">
-            <div id="source-screen-zoom">
-              <div class="shell" id="explorer-shell">
-                <div class="chrome">
-                  <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-                  <div class="title" id="chrome-title">kroma-coffee / core highlights</div>
-                  <div class="badge" id="chrome-badge">Curated Excerpts</div>
-                </div>
-                <div class="viewport">
-                  <div class="track" id="track">
-                    <section class="pane" id="tree-pane">
-                      <div class="tree-header">
-                        <div>
-                          <div class="tree-kicker">Architecture Highlights</div>
-                          <h2>Crucial Source Modules</h2>
-                        </div>
-                        <span class="tree-count" id="tree-count">3 key excerpts</span>
-                      </div>
-                      <div class="tree-list" id="tree-list"></div>
-                    </section>
-                    <section class="pane" id="code-pane">
-                      <div class="code-head">
-                        <div class="code-meta-left">
-                          <span class="code-role-pill" id="active-role">PRICING ENGINE</span>
-                          <span id="active-file-path">src/features/cart/cart_math.ts</span>
-                        </div>
-                        <span class="code-range" id="code-progress">0%</span>
-                      </div>
-                      <div class="code-bar"><div class="code-bar-fill" id="code-bar-fill"></div></div>
-                      <div class="code-body" id="code-body"></div>
-                      <div class="code-footer">
-                        <span id="code-summary">Subtotal, promo discount, tax, and item count calculation</span>
-                        <span id="code-lines-badge">Lines 21-29</span>
-                      </div>
-                    </section>
+        <div id="source-screen-zoom">
+          <header class="titlebar">
+            <div class="tb-left">
+              <div class="brand-mark">&gt;_</div>
+              <span class="brand-name">typeshi</span>
+              <span class="brand-sub">typing studio</span>
+              <span class="tb-divider"></span>
+              <span class="ws-chip">w0001-coffeshop</span>
+            </div>
+            <div class="tb-right">
+              <span class="tb-btn active">Explorer</span>
+              <span class="tb-btn">Agent</span>
+              <span class="tb-btn">Terminal</span>
+              <span class="rec-pill"><span class="rec-dot"></span>Record</span>
+            </div>
+          </header>
+
+          <main class="workspace">
+            <aside class="explorer">
+              <div class="panel-header">
+                <span class="panel-label">Explorer</span>
+                <span class="panel-label" id="explorer-count">3 core</span>
+              </div>
+              <div class="tree" id="explorer-tree"></div>
+            </aside>
+
+            <section class="editor-col">
+              <div class="tab-bar" id="editor-tabs"></div>
+              <div class="editor-canvas">
+                <div class="pill-row">
+                  <div class="pill-group">
+                    <span class="chip chip-strong">Highlight Zoom</span>
+                    <span class="chip" id="lines-pill">Lines 21-29</span>
+                    <span class="chip" id="role-pill">Pricing Engine</span>
+                  </div>
+                  <div class="progress-wrap">
+                    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+                    <span id="progress-label">0%</span>
                   </div>
                 </div>
+                <div class="code-frame" id="code-frame"></div>
               </div>
+            </section>
+
+            <aside class="reference">
+              <div class="panel-header">
+                <span class="panel-label">Reference</span>
+                <span class="chip" id="ref-lang">TS</span>
+              </div>
+              <div class="ref-body">
+                <div class="ref-meta-card">
+                  <span class="ref-role" id="ref-role">Pricing Engine</span>
+                  <span class="ref-path" id="ref-path">src/features/cart/cart_math.ts</span>
+                  <span class="ref-desc" id="ref-desc">Live subtotal, promo discount, tax, and item count calculation</span>
+                </div>
+                <div class="ref-code-preview" id="ref-preview"></div>
+              </div>
+            </aside>
+          </main>
+
+          <footer class="statusbar">
+            <div class="sb-group">
+              <span id="sb-path">src/features/cart/cart_math.ts</span>
+              <span id="sb-focus">Focus lines 21-29</span>
             </div>
-            <div class="screen-glare" aria-hidden="true"></div>
-          </div>
-          <div class="laptop-base" aria-hidden="true"></div>
+            <div class="sb-group">
+              <span>UTF-8</span>
+              <span id="sb-lines">34 lines</span>
+              <span id="sb-lang">TypeScript</span>
+            </div>
+          </footer>
         </div>
       </div>
     </div>
+
     <script>
-      const KEYWORDS = new Set(['import','export','from','const','let','function','return','type','interface','try','catch','as','new','null','true','false','if']);
-      const TOKEN_RE = /('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b|[{}()[\].,:;<>!=+\-*/?&|]+)/g;
+      const KEYWORDS = new Set([
+        'import', 'export', 'from', 'const', 'let', 'function', 'return',
+        'type', 'interface', 'try', 'catch', 'as', 'new', 'null', 'true', 'false', 'if',
+      ]);
+      const TOKEN_RE = /('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\/\/.*$|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b|[{}()[\].,:;<>!=+\-*/?&|]+)/g;
 
       function escapeHtml(s) {
         return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       }
+
       function highlightLine(line) {
-        let out = '', cur = 0;
+        let out = '';
+        let cur = 0;
         for (const m of line.matchAll(TOKEN_RE)) {
           const i = m.index || 0;
           if (i > cur) out += escapeHtml(line.slice(cur, i));
           const raw = m[0];
           let cls = '';
-          if (raw[0] === "'" || raw[0] === '"' || raw[0] === '`') cls = 'tk-str';
-          else if (/^\d/.test(raw)) cls = 'tk-num';
-          else if (KEYWORDS.has(raw)) cls = 'tk-kw';
-          else if (/^[A-Z]/.test(raw)) cls = 'tk-type';
-          else if (/^[{}()[\].,:;<>!=+\-*/?&|]+$/.test(raw)) cls = 'tk-punct';
+          if (raw.startsWith('//')) cls = 'tok-comment';
+          else if (raw[0] === "'" || raw[0] === '"' || raw[0] === '`') cls = 'tok-str';
+          else if (/^\d/.test(raw)) cls = 'tok-num';
+          else if (KEYWORDS.has(raw)) cls = 'tok-kw';
+          else if (/^[A-Z]/.test(raw)) cls = 'tok-type';
+          else if (/^[{}()[\].,:;<>!=+\-*/?&|]+$/.test(raw)) cls = 'tok-punct';
           out += cls ? `<span class="${cls}">${escapeHtml(raw)}</span>` : escapeHtml(raw);
           cur = i + raw.length;
         }
@@ -365,146 +620,192 @@
         return out;
       }
 
+      const fileBase = (p) => p.split('/').pop();
+      const fileLang = (p) => (p.endsWith('.tsx') ? 'TSX' : 'TS');
+
       window.__sourceStage = {
+        _items: [],
+        _crucialRows: [],
+        _totalChars: 1,
+        _typedChars: 0,
+        _lastTypedChars: -1,
+        _lastBlinkOn: true,
+        _typingAnim: null,
+
         loadExcerpts(items) {
-          const list = document.getElementById('tree-list');
-          list.innerHTML = '';
-          document.getElementById('tree-count').textContent = `${items.length} key excerpts`;
-          items.forEach((item, idx) => {
-            const el = document.createElement('div');
-            el.className = 'excerpt-card';
-            el.dataset.sourceFile = item.path;
-            el.innerHTML = `
-              <div class="card-left">
-                <span class="card-role">${item.role}</span>
-                <span class="card-path">${item.path}</span>
-                <span class="card-desc">${item.summary}</span>
-              </div>
-              <div class="card-right">
-                <span class="card-lines">Lines ${item.startLine}-${item.endLine}</span>
-                <span class="card-idx">0${idx + 1} / 0${items.length}</span>
-              </div>
-            `;
-            list.appendChild(el);
-          });
-        },
-        revealCards() {
-          document.querySelectorAll('.excerpt-card').forEach((el, idx) => {
-            window.setTimeout(() => el.classList.add('reveal'), idx * 140);
-          });
-        },
-        highlightFile(filePath) {
-          document.querySelectorAll('.excerpt-card').forEach((el) => {
-            el.classList.toggle('active', el.dataset.sourceFile === filePath);
-          });
-        },
-        showOverview() {
-          document.getElementById('track').classList.remove('code-active');
-          document.getElementById('chrome-title').textContent = 'kroma-coffee / core highlights';
-          document.getElementById('chrome-badge').textContent = 'Curated Excerpts';
-        },
-        openExcerpt(item) {
-          document.getElementById('chrome-title').textContent = `kroma-coffee / ${item.path}`;
-          document.getElementById('chrome-badge').textContent = item.role;
-          document.getElementById('active-role').textContent = item.role;
-          document.getElementById('active-file-path').textContent = item.path;
-          document.getElementById('code-summary').textContent = item.summary;
-          document.getElementById('code-lines-badge').textContent = `Focus ${item.startLine}-${item.endLine} / ${item.totalLines} lines`;
-          document.getElementById('track').classList.add('code-active');
+          this._items = items;
+          document.getElementById('explorer-count').textContent = `${items.length} core`;
 
-          const viewLines = item.viewLines;
-          const body = document.getElementById('code-body');
-          body.classList.toggle('compact', viewLines.length >= 28);
-          body.innerHTML = '';
+          const tree = document.getElementById('explorer-tree');
+          tree.innerHTML = '';
+          const addFolder = (label) => {
+            const f = document.createElement('div');
+            f.className = 'tree-folder';
+            f.textContent = label;
+            tree.appendChild(f);
+          };
+          addFolder('v src');
+          addFolder('  v app');
+          items.filter((x) => x.path.startsWith('src/app/')).forEach((x) => {
+            tree.appendChild(this._makeTreeItem(x));
+          });
+          addFolder('  v features/cart');
+          items.filter((x) => x.path.startsWith('src/features/')).forEach((x) => {
+            tree.appendChild(this._makeTreeItem(x));
+          });
+          ['  components/', '  styles/', '  test/', '  main.tsx'].forEach((label) => {
+            const d = document.createElement('div');
+            d.className = 'tree-item dim';
+            d.textContent = label;
+            tree.appendChild(d);
+          });
 
+          const tabs = document.getElementById('editor-tabs');
+          tabs.innerHTML = '';
+          items.forEach((item) => {
+            const t = document.createElement('div');
+            t.className = 'tab';
+            t.dataset.tabFile = item.path;
+            t.textContent = fileBase(item.path);
+            tabs.appendChild(t);
+          });
+
+          this._startBlinkLoop();
+        },
+
+        _makeTreeItem(item) {
+          const el = document.createElement('div');
+          el.className = 'tree-item';
+          el.dataset.sourceFile = item.path;
+          el.innerHTML = `
+            <span class="tree-item-name">${fileBase(item.path)}</span>
+            <span class="tree-badge">${fileLang(item.path)}</span>
+          `;
+          return el;
+        },
+
+        openExcerpt(item, initialChars = 0) {
+          document.querySelectorAll('.tree-item[data-source-file]').forEach((el) => {
+            el.classList.toggle('active', el.dataset.sourceFile === item.path);
+          });
+          document.querySelectorAll('.tab[data-tab-file]').forEach((el) => {
+            el.classList.toggle('active', el.dataset.tabFile === item.path);
+          });
+
+          document.getElementById('lines-pill').textContent = `Lines ${item.startLine}-${item.endLine}`;
+          document.getElementById('role-pill').textContent = item.role;
+          document.getElementById('ref-lang').textContent = fileLang(item.path);
+          document.getElementById('ref-role').textContent = item.role;
+          document.getElementById('ref-path').textContent = item.path;
+          document.getElementById('ref-desc').textContent = item.summary;
+          document.getElementById('sb-path').textContent = item.path;
+          document.getElementById('sb-focus').textContent = `Focus lines ${item.startLine}-${item.endLine}`;
+          document.getElementById('sb-lines').textContent = `${item.totalLines} lines`;
+          document.getElementById('sb-lang').textContent = item.path.endsWith('.tsx') ? 'TypeScript React' : 'TypeScript';
+
+          const frame = document.getElementById('code-frame');
+          frame.innerHTML = '';
+          const compact = item.viewLines.length >= 26;
           this._crucialRows = [];
-          this._totalChars = 0;
           let acc = 0;
 
-          viewLines.forEach((rawLine, idx) => {
+          item.viewLines.forEach((rawLine, idx) => {
             const lineNum = item.viewStartLine + idx;
             const isCrucial = lineNum >= item.startLine && lineNum <= item.endLine;
             const row = document.createElement('div');
-            row.className = isCrucial ? 'code-line crucial' : 'code-line skeleton';
+            row.className = `code-line${compact ? ' compact' : ''} ${isCrucial ? 'crucial' : 'context'}`;
+            row.dataset.lineNum = String(lineNum);
             const ln = document.createElement('span');
             ln.className = 'ln';
             ln.textContent = String(lineNum);
             const codeSpan = document.createElement('span');
+            codeSpan.className = 'code-text';
+            row.appendChild(ln);
+            row.appendChild(codeSpan);
+            frame.appendChild(row);
 
             if (isCrucial) {
-              row.appendChild(ln);
-              row.appendChild(codeSpan);
-              this._crucialRows.push({ text: rawLine, start: acc, el: codeSpan });
+              this._crucialRows.push({ row, text: rawLine, start: acc, el: codeSpan });
               acc += rawLine.length + 1;
             } else {
-              // Build deterministic skeleton bars preserving real indentation and token lengths
-              const indentMatch = rawLine.match(/^(\s*)/);
-              const indentSpaces = indentMatch ? indentMatch[1].length : 0;
-              const trimmed = rawLine.trim();
-              const skel = document.createElement('span');
-              skel.className = 'skel-wrap';
-              if (indentSpaces > 0) {
-                const ind = document.createElement('span');
-                ind.className = 'skel-indent';
-                ind.style.width = `${Math.min(indentSpaces * 9, 140)}px`;
-                skel.appendChild(ind);
-              }
-              if (trimmed.length > 0) {
-                const parts = trimmed.split(/\s+/).slice(0, 8);
-                parts.forEach((part) => {
-                  const bar = document.createElement('span');
-                  bar.className = 'skel-bar';
-                  bar.style.width = `${Math.max(12, Math.min(part.length * 7.6, 136))}px`;
-                  skel.appendChild(bar);
-                });
-              }
-              row.appendChild(ln);
-              row.appendChild(skel);
+              codeSpan.innerHTML = highlightLine(rawLine);
             }
-            body.appendChild(row);
+          });
+
+          const preview = document.getElementById('ref-preview');
+          preview.innerHTML = '';
+          item.viewLines.forEach((rawLine, idx) => {
+            const lineNum = item.viewStartLine + idx;
+            const isCrucial = lineNum >= item.startLine && lineNum <= item.endLine;
+            const lineEl = document.createElement('div');
+            lineEl.className = isCrucial ? 'ref-line focus' : 'ref-line';
+            const lnEl = document.createElement('span');
+            lnEl.className = 'ref-ln';
+            lnEl.textContent = String(lineNum);
+            const txEl = document.createElement('span');
+            txEl.textContent = rawLine || ' ';
+            lineEl.appendChild(lnEl);
+            lineEl.appendChild(txEl);
+            preview.appendChild(lineEl);
           });
 
           this._totalChars = Math.max(1, acc - 1);
-          this._lastRenderedChars = -1;
-          this._renderAt(0);
+          this._typedChars = initialChars >= 0 ? Math.min(this._totalChars, initialChars) : this._totalChars;
+          this._lastTypedChars = -1;
+          this._typingAnim = null;
+          this._renderAt(this._typedChars, true);
         },
-        _renderAt(chars) {
-          if (chars === this._lastRenderedChars) return;
-          this._lastRenderedChars = chars;
+
+        startTyping(durationMs = 2000) {
+          this._typingAnim = {
+            start: performance.now(),
+            duration: Math.max(100, durationMs),
+            from: 0,
+            to: this._totalChars,
+          };
+        },
+
+        _startBlinkLoop() {
+          if (this._blinkStarted) return;
+          this._blinkStarted = true;
+          const tick = (now) => {
+            if (this._typingAnim) {
+              const p = Math.min(1, (now - this._typingAnim.start) / this._typingAnim.duration);
+              const nextChars = Math.round(this._typingAnim.from + (this._typingAnim.to - this._typingAnim.from) * p);
+              this._typedChars = nextChars;
+              if (p >= 1) this._typingAnim = null;
+            }
+            const blinkOn = Math.floor(now / 420) % 2 === 0;
+            this._renderAt(this._typedChars, blinkOn);
+            window.requestAnimationFrame(tick);
+          };
+          window.requestAnimationFrame(tick);
+        },
+
+        _renderAt(chars, blinkOn) {
+          if (chars === this._lastTypedChars && blinkOn === this._lastBlinkOn) return;
+          this._lastTypedChars = chars;
+          this._lastBlinkOn = blinkOn;
           const pct = Math.round((chars / this._totalChars) * 100);
           const done = chars >= this._totalChars;
-          document.getElementById('code-progress').textContent = `${pct}%`;
-          document.getElementById('code-bar-fill').style.width = `${pct}%`;
+          document.getElementById('progress-label').textContent = `${pct}%`;
+          document.getElementById('progress-fill').style.width = `${pct}%`;
 
           for (let i = 0; i < this._crucialRows.length; i += 1) {
             const entry = this._crucialRows[i];
             const localChars = Math.max(0, Math.min(entry.text.length, chars - entry.start));
-            if (localChars === 0 && chars < entry.start) {
-              entry.el.innerHTML = '';
+            const isCurrent = !done && chars >= entry.start && chars <= entry.start + entry.text.length;
+            entry.row.classList.toggle('typing-active', isCurrent);
+
+            if (localChars === 0 && !isCurrent) {
+              entry.el.innerHTML = `<span class="tok-pending">${escapeHtml(entry.text)}</span>`;
             } else {
-              const isCurrent = !done && chars >= entry.start && chars <= entry.start + entry.text.length;
-              const slice = entry.text.slice(0, localChars);
-              entry.el.innerHTML = `${highlightLine(slice)}${isCurrent ? '<span class="caret"></span>' : ''}`;
+              const typed = entry.text.slice(0, localChars);
+              const pending = entry.text.slice(localChars);
+              const caret = isCurrent && blinkOn ? '<span class="caret"></span>' : '';
+              entry.el.innerHTML = `${highlightLine(typed)}${caret}${pending ? `<span class="tok-pending">${escapeHtml(pending)}</span>` : ''}`;
             }
           }
-        },
-        playTyping(durationMs = 2400) {
-          return new Promise((resolve) => {
-            const total = this._totalChars;
-            const start = performance.now();
-            const tick = (now) => {
-              const p = Math.min(1, (now - start) / Math.max(1, durationMs));
-              const chars = Math.round(p * total);
-              this._renderAt(chars);
-              if (p < 1) {
-                window.requestAnimationFrame(tick);
-              } else {
-                this._renderAt(total);
-                resolve();
-              }
-            };
-            window.requestAnimationFrame(tick);
-          });
         },
       };
     </script>
