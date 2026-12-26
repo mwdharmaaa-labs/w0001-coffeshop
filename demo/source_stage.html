@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kroma Coffee Source Code Review Stage</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #09090b;
+        color: #f4f4f5;
+        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        min-height: 100vh;
+        overflow: hidden;
+      }
+      #stage {
+        width: 1920px;
+        height: 1080px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 0%, #18181b 0%, #09090b 65%);
+      }
+      .shell {
+        width: 1320px;
+        height: 820px;
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: #111113;
+        box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .chrome {
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: #141417;
+      }
+      .dots { display: flex; gap: 8px; }
+      .dot { width: 11px; height: 11px; border-radius: 9999px; background: #2e2e33; }
+      .title { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; color: #a1a1aa; }
+      .badge { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; color: #d4d4d8; background: #222226; padding: 4px 10px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.08); }
+      .viewport { position: relative; flex: 1; overflow: hidden; }
+      .track {
+        display: flex;
+        width: 200%;
+        height: 100%;
+        transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .track.code-active { transform: translateX(-50%); }
+      .pane { width: 50%; height: 100%; padding: 28px 34px; overflow: hidden; }
+      .tree-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+      .tree-header h2 { margin: 0; font-size: 18px; font-weight: 600; color: #fafafa; }
+      .tree-header span { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: #71717a; }
+      .tree-list { display: flex; flex-direction: column; gap: 7px; }
+      .tree-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: #17171a;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 13px;
+        color: #e4e4e7;
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      .tree-row.folder {
+        background: transparent;
+        border-color: transparent;
+        color: #a1a1aa;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 8px 6px 2px;
+      }
+      .tree-row.reveal {
+        animation: rowDown 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .tree-row.target-hover {
+        border-color: rgba(255, 255, 255, 0.45);
+        background: #222227;
+      }
+      .row-meta { font-size: 11px; color: #71717a; }
+      @keyframes rowDown {
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .code-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 13px;
+      }
+      .code-bar { height: 2px; width: 100%; background: rgba(255, 255, 255, 0.08); margin-bottom: 18px; }
+      .code-bar-fill { height: 100%; width: 0%; background: #fafafa; transition: width 80ms linear; }
+      .code-body {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 15px;
+        line-height: 1.56;
+        white-space: pre;
+        color: #e4e4e7;
+      }
+      .code-line { display: flex; min-height: 23px; }
+      .ln { width: 42px; text-align: right; margin-right: 22px; color: #52525b; user-select: none; flex-shrink: 0; }
+      .tk-kw { color: #ffffff; font-weight: 600; }
+      .tk-str { color: #a1a1aa; }
+      .tk-type { color: #f4f4f5; }
+      .tk-num { color: #d4d4d8; }
+      .tk-punct { color: #71717a; }
+      .caret { display: inline-block; width: 2px; height: 17px; background: #ffffff; vertical-align: middle; margin-left: 2px; animation: blink 880ms steps(1,end) infinite; }
+      @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div class="shell" id="explorer-shell">
+        <div class="chrome">
+          <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="title" id="chrome-title">kroma-coffee / src</div>
+          <div class="badge" id="chrome-badge">Explorer</div>
+        </div>
+        <div class="viewport">
+          <div class="track" id="track">
+            <section class="pane" id="tree-pane">
+              <div class="tree-header">
+                <h2>Project Source Tree</h2>
+                <span id="tree-count">0 files</span>
+              </div>
+              <div class="tree-list" id="tree-list"></div>
+            </section>
+            <section class="pane" id="code-pane">
+              <div class="code-head">
+                <span id="active-file-path">src/features/cart/cart_math.ts</span>
+                <span id="code-progress" style="color:#a1a1aa">Line 0 / 0 (0%)</span>
+              </div>
+              <div class="code-bar"><div class="code-bar-fill" id="code-bar-fill"></div></div>
+              <div class="code-body" id="code-body"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const KEYWORDS = new Set(['import','export','from','const','let','function','return','type','interface','try','catch','as','new','null','true','false','if']);
+      const TOKEN_RE = /('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b|[{}()[\].,:;<>!=+\-*/?&|]+)/g;
+
+      function escapeHtml(s) {
+        return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+      }
+      function highlight(line) {
+        let out = '', cur = 0;
+        for (const m of line.matchAll(TOKEN_RE)) {
+          const i = m.index || 0;
+          if (i > cur) out += escapeHtml(line.slice(cur, i));
+          const raw = m[0];
+          let cls = '';
+          if (raw[0] === "'" || raw[0] === '"') cls = 'tk-str';
+          else if (/^\d/.test(raw)) cls = 'tk-num';
+          else if (KEYWORDS.has(raw)) cls = 'tk-kw';
+          else if (/^[A-Z]/.test(raw)) cls = 'tk-type';
+          else if (/^[{}()[\].,:;<>!=+\-*/?&|]+$/.test(raw)) cls = 'tk-punct';
+          out += cls ? `<span class="${cls}">${escapeHtml(raw)}</span>` : escapeHtml(raw);
+          cur = i + raw.length;
+        }
+        if (cur < line.length) out += escapeHtml(line.slice(cur));
+        return out;
+      }
+
+      window.__sourceStage = {
+        loadTree(entries) {
+          const list = document.getElementById('tree-list');
+          list.innerHTML = '';
+          const fileCount = entries.filter(e => e.type === 'file').length;
+          document.getElementById('tree-count').textContent = `${fileCount} files`;
+          entries.forEach((entry, idx) => {
+            const el = document.createElement('div');
+            el.className = entry.type === 'folder' ? 'tree-row folder' : 'tree-row file';
+            if (entry.path) el.dataset.sourceFile = entry.path;
+            el.innerHTML = entry.type === 'folder'
+              ? `<span>${entry.label}</span>`
+              : `<span>${entry.label}</span><span class="row-meta">${entry.lines} lines</span>`;
+            el.dataset.delay = String(Math.min(idx * 55, 1100));
+            list.appendChild(el);
+          });
+        },
+        revealTree() {
+          document.querySelectorAll('.tree-row').forEach((el) => {
+            el.style.animationDelay = `${el.dataset.delay || 0}ms`;
+            el.classList.add('reveal');
+          });
+        },
+        highlightFile(filePath) {
+          const el = document.querySelector(`[data-source-file="${filePath}"]`);
+          if (el) el.classList.add('target-hover');
+        },
+        slideToCode(filePath, content) {
+          document.getElementById('chrome-title').textContent = `kroma-coffee / ${filePath}`;
+          document.getElementById('chrome-badge').textContent = 'TypeScript';
+          document.getElementById('active-file-path').textContent = filePath;
+          document.getElementById('track').classList.add('code-active');
+          this._content = content;
+          this._totalLines = content.split('\n').length;
+          this._render(0);
+        },
+        _render(chars) {
+          const text = this._content.slice(0, chars);
+          const lines = text.split('\n');
+          const pct = this._content.length ? Math.round((chars / this._content.length) * 100) : 100;
+          const done = chars >= this._content.length;
+          document.getElementById('code-progress').textContent = `Line ${lines.length} / ${this._totalLines} (${pct}%)`;
+          document.getElementById('code-bar-fill').style.width = `${pct}%`;
+          const html = lines.map((line, idx) => {
+            const caret = !done && idx === lines.length - 1 ? '<span class="caret"></span>' : '';
+            return `<div class="code-line"><span class="ln">${idx + 1}</span><span>${highlight(line)}${caret}</span></div>`;
+          }).join('');
+          document.getElementById('code-body').innerHTML = html;
+        },
+        playTyping(charsPerTick = 2, tickMs = 18) {
+          return new Promise((resolve) => {
+            let cur = 0;
+            const total = this._content.length;
+            const timer = window.setInterval(() => {
+              cur = Math.min(cur + charsPerTick, total);
+              this._render(cur);
+              if (cur >= total) {
+                window.clearInterval(timer);
+                resolve();
+              }
+            }, tickMs);
+          });
+        },
+      };
+    </script>
+  </body>
+</html>
