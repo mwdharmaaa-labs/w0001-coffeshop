@@ -21,16 +21,17 @@ const OUT_DIR = path.resolve(process.cwd(), 'demo-out');
 const FRAMES_DIR = path.join(OUT_DIR, '.frames-web');
 
 async function cinematicNavLoop(page, navId, tag, caption, onZoomMark) {
-  await page.evaluate(() => window.__lensCam.scrollToTop());
-  await waitFrames(page, 2);
   const selector = `[data-nav-target="${navId}"]`;
   await setCaption(page, tag, caption);
-  await zoomIn(page, selector, 2.35, 680, 0.22, 'center');
-  await smoothPause(240);
+  await Promise.all([
+    page.evaluate(() => window.__lensCam.smoothScrollTo(0, 460, 'out')),
+    zoomIn(page, selector, 2.35, 580, 0.22, 'center'),
+  ]);
+  await smoothPause(120);
   if (onZoomMark) onZoomMark();
   await clickWithRipple(page, selector);
-  await smoothPause(140);
-  await zoomOut(page, 620);
+  await smoothPause(120);
+  await zoomOut(page, 540);
 }
 
 async function main() {
@@ -93,16 +94,16 @@ async function main() {
   await setCaption(page, '01 HOME', 'Kroma Coffee specialty roastery and cafe');
   await smoothPause(1100);
   markStill('web-01-home');
-  await scrollFullPage(page, { downMs: 1450, bottomPause: 180, upMs: 280, returnTop: true });
+  await scrollFullPage(page, { downMs: 1450, bottomPause: 180, returnTop: false });
 
-  // Menu navigation + full-page scroll review
+  // Menu navigation (scrolls up while zooming into Menu tab, then clicks) + full-page scroll review
   await cinematicNavLoop(page, 'menu', '02 MENU', 'Smooth push-in on Menu tab, click, and glide back', () => {
     markStill('web-02a-zoom-menu');
   });
   await page.locator('[data-page="menu"]').waitFor({ state: 'visible' });
   await smoothPause(650);
   markStill('web-02-menu');
-  await scrollFullPage(page, { downMs: 1550, bottomPause: 180, upMs: 280, returnTop: true });
+  await scrollFullPage(page, { downMs: 1550, bottomPause: 180, returnTop: false });
 
   // Customize drink flow
   await setCaption(page, '03 CUSTOMIZE', 'Focusing on Obsidian Flat White customize control');
@@ -152,7 +153,7 @@ async function main() {
   await page.locator('[data-page="roasts"]').waitFor({ state: 'visible' });
   await smoothPause(650);
   markStill('web-06-roasts');
-  await scrollFullPage(page, { downMs: 1450, bottomPause: 180, upMs: 280, returnTop: true });
+  await scrollFullPage(page, { downMs: 1450, bottomPause: 180, returnTop: false });
 
   // Locations tab + full-page scroll review + quick reservation
   await cinematicNavLoop(page, 'locations', '07 LOCATIONS', 'Reserve a cafe table across flagship spaces');
