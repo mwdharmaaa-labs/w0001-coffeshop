@@ -151,29 +151,24 @@ async function main() {
   for (let i = 0; i < excerpts.length; i += 1) {
     const item = excerpts[i];
 
-    // 1. Zoom in deep onto the filename in Explorer + ripple click (skip zoom-in on i=0 since we already match-cut there)
+    // 1. After previous file finishes typing (still zoomed in!), jump straight to next filename in Explorer
     if (i > 0) {
       await zoomIn(
         page,
         recorder,
         `[data-source-file="${item.path}"]`,
         IS_LONG ? 4.6 : 3.6,
-        IS_LONG ? 720 : 460,
+        IS_LONG ? 680 : 440,
         IS_LONG ? 0.44 : 0.25,
         IS_LONG ? 'left' : 'center',
       );
       await clickWithRipple(page, recorder, `[data-source-file="${item.path}"]`, IS_LONG ? 'left' : 'center', true);
       await page.evaluate((ex) => window.__sourceStage.openExcerpt(ex, 0), item);
-
-      // 2. Zoom out so everything (Explorer + full code frame) is clearly visible
-      await zoomOut(page, recorder, IS_LONG ? 760 : 480);
-      await smoothPause(recorder, IS_LONG ? 650 : 380);
     }
 
-    // 3. Zoom in to typing scale [image3] with live caret-follow keeping active typed letter dead-center
+    // 2. Immediately zoom straight into live caret-follow typing (zero dead pause, continuous flow!)
     const followScale = IS_LONG ? 2.15 : 1.85;
-    const typingMs = IS_LONG ? 11400 : 4800;
-    const holdMs = IS_LONG ? 2200 : 1000;
+    const typingMs = IS_LONG ? 14800 : 7000;
     await page.evaluate(({ dur, fs }) => window.__sourceStage.startTyping(dur, fs), {
       dur: typingMs,
       fs: followScale,
@@ -182,14 +177,12 @@ async function main() {
     if (i === 0) await recorder.saveStill('src-02-router-zoom');
     if (i === 1) await recorder.saveStill('src-03-pricing-zoom');
     if (i === 2) await recorder.saveStill('src-04-promo-zoom');
-    await smoothPause(recorder, typingMs * 0.55 + holdMs);
-
-    await zoomOut(page, recorder, IS_LONG ? 780 : 480);
-    await smoothPause(recorder, IS_LONG ? 650 : 360);
+    await smoothPause(recorder, typingMs * 0.55);
   }
 
-  await clearCaption(page);
-  await smoothPause(recorder, IS_LONG ? 1400 : 700);
+  // 3. Only zoom OUT to full Explorer + code frame at the very end!
+  await zoomOut(page, recorder, IS_LONG ? 820 : 520);
+  await smoothPause(recorder, IS_LONG ? 1200 : 600);
 
   await browser.close();
   const s = recorder.stats();

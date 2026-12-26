@@ -614,6 +614,88 @@ export const CAMERA_INIT_SCRIPT = () => {
     stopFollow() {
       followTarget = null;
     },
+    startBrandIntro(brandSelector = '[data-nav-target="brand"]', zoomScale = 3.6) {
+      ensureStage();
+      followTarget = null;
+      const vw = getVW();
+      const vh = getVH();
+      const existing = document.getElementById('lens-brand-intro');
+      if (existing) existing.remove();
+
+      const brandEl = document.querySelector(brandSelector);
+      const clone = brandEl ? brandEl.cloneNode(true) : null;
+      const layer = document.createElement('div');
+      layer.id = 'lens-brand-intro';
+      layer.style.cssText = `
+        position: fixed;
+        inset: 0;
+        z-index: 2147483645;
+        background: #fafafa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      `;
+      const logoWrap = document.createElement('div');
+      logoWrap.id = 'lens-brand-intro-logo';
+      logoWrap.style.cssText = `
+        display: inline-flex;
+        align-items: center;
+        transform-origin: center center;
+        transform: translate3d(0px, 0px, 0px) scale(${zoomScale});
+        will-change: transform, opacity;
+      `;
+      if (clone) {
+        clone.style.pointerEvents = 'none';
+        logoWrap.appendChild(clone);
+      } else {
+        logoWrap.innerHTML = `<span style="font-size:28px;font-weight:600;color:#111111;">Kroma Coffee</span>`;
+      }
+      layer.appendChild(logoWrap);
+      document.body.appendChild(layer);
+
+      // Snap camera zoomed-in onto the real navbar brand slot so the handoff is seamless
+      this.snapToElement(brandSelector, zoomScale, 0.08, 'center');
+      this._intro = {
+        active: true,
+        start: performance.now(),
+        holdMs: 650,
+        flyMs: 900,
+        fadeMs: 280,
+        zoomScale,
+        brandSelector,
+      };
+      this._introTick = () => {
+        const st = this._intro;
+        if (!st || !st.active) return;
+        const now = performance.now();
+        const elapsed = now - st.start;
+        const box = brandEl ? measureLocalRect(brandEl) : { left: 60, top: 12, width: 160, height: 40 };
+        const destCenterX = (box.left + box.width / 2) * cam.screenScale + cam.tx;
+        const destCenterY = (box.top + box.height / 2) * cam.screenScale + cam.ty;
+        const dx = destCenterX - vw / 2;
+        const dy = destCenterY - vh / 2;
+        if (elapsed < st.holdMs) {
+          logoWrap.style.transform = `translate3d(0px, 0px, 0px) scale(${st.zoomScale})`;
+          layer.style.opacity = '1';
+        } else if (elapsed < st.holdMs + st.flyMs) {
+          const p = clamp((elapsed - st.holdMs) / st.flyMs, 0, 1);
+          const e = easeInOutCubic(p);
+          logoWrap.style.transform = `translate3d(${(dx * e).toFixed(2)}px, ${(dy * e).toFixed(2)}px, 0px) scale(${st.zoomScale})`;
+          layer.style.background = `rgba(250, 250, 250, ${(1 - Math.max(0, (p - 0.55) / 0.45)).toFixed(3)})`;
+        } else if (elapsed < st.holdMs + st.flyMs + st.fadeMs) {
+          const p = clamp((elapsed - st.holdMs - st.flyMs) / st.fadeMs, 0, 1);
+          layer.style.opacity = (1 - p).toFixed(3);
+          logoWrap.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px) scale(${st.zoomScale})`;
+        } else {
+          st.active = false;
+          layer.remove();
+          return;
+        }
+        window.requestAnimationFrame(this._introTick);
+      };
+      window.requestAnimationFrame(this._introTick);
+    },
     rippleAt(x, y, light = false) {
       ensureStage();
       const overlay = document.getElementById('lens-overlay-root');

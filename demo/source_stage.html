@@ -428,8 +428,19 @@
           const tick = (now) => {
             if (this._typingAnim) {
               const p = Math.min(1, (now - this._typingAnim.start) / this._typingAnim.duration);
-              const nextChars = Math.round(this._typingAnim.from + (this._typingAnim.to - this._typingAnim.from) * p);
-              this._typedChars = nextChars;
+              let nextChars = Math.round(this._typingAnim.from + (this._typingAnim.to - this._typingAnim.from) * p);
+              // Skip leading indentation pauses so every visible frame advances smoothly onto real code
+              for (const entry of this._crucialRows) {
+                const local = nextChars - entry.start;
+                if (local >= 0 && local < entry.text.length) {
+                  const firstVisible = entry.text.search(/\S/);
+                  if (firstVisible > 0 && local < firstVisible) {
+                    nextChars = entry.start + firstVisible;
+                  }
+                  break;
+                }
+              }
+              this._typedChars = Math.min(this._totalChars, nextChars);
               if (p >= 1) this._typingAnim = null;
             }
             const blinkOn = Math.floor(now / 420) % 2 === 0;

@@ -78,9 +78,18 @@ async function main() {
   );
   await waitFrames(page, 4);
 
+  // Opening intro: Kroma Coffee logo dead-center -> flies up to navbar slot zoomed-in -> zooms out to full site
+  await page.evaluate((zs) => {
+    window.__lensCam.startBrandIntro('[data-nav-target="brand"]', zs);
+  }, IS_LONG ? 4.2 : 3.4);
+  await smoothPause(recorder, 650);
+  await recorder.saveStill('web-00-intro-logo');
+  await smoothPause(recorder, 1250);
+  await zoomOut(page, recorder, S(820));
+
   // 01 HOME (snappy scroll, generous reading pause on hero)
   await setCaption(page, '01 HOME', 'Kroma Coffee specialty roastery and cafe');
-  await smoothPause(recorder, S(1600));
+  await smoothPause(recorder, S(1200));
   await recorder.saveStill('web-01-home');
   await scrollFullPage(page, recorder, { downMs: S(1150), bottomPause: S(260), returnTop: false });
 
