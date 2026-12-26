@@ -211,14 +211,60 @@
       .code-bar-fill { height: 100%; width: 0%; background: #fafafa; }
       .code-body {
         font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 21px;
-        line-height: 1.72;
+        font-size: 16.5px;
+        line-height: 1.48;
         white-space: pre;
         color: #e4e4e7;
         flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
       }
-      .code-line { display: flex; min-height: 36px; }
-      .ln { width: 48px; text-align: right; margin-right: 26px; color: #52525b; user-select: none; flex-shrink: 0; }
+      .code-body.compact {
+        font-size: 14.5px;
+        line-height: 1.38;
+      }
+      .code-line {
+        display: flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 0 10px 0 6px;
+        border-radius: 6px;
+      }
+      .code-body.compact .code-line {
+        min-height: 20px;
+      }
+      .code-line.crucial {
+        background: rgba(255, 255, 255, 0.032);
+        box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.42);
+      }
+      .code-line.skeleton {
+        opacity: 0.9;
+      }
+      .code-line.skeleton .ln {
+        color: #36363d;
+      }
+      .skel-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 100%;
+      }
+      .skel-bar {
+        display: inline-block;
+        height: 8px;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.115) 55%, rgba(255, 255, 255, 0.07) 100%);
+      }
+      .code-body.compact .skel-bar {
+        height: 7px;
+      }
+      .skel-indent {
+        display: inline-block;
+        flex-shrink: 0;
+      }
+      .ln { width: 42px; text-align: right; margin-right: 22px; color: #63636e; user-select: none; flex-shrink: 0; }
       .code-footer {
         display: flex;
         align-items: center;
@@ -367,55 +413,82 @@
           document.getElementById('active-role').textContent = item.role;
           document.getElementById('active-file-path').textContent = item.path;
           document.getElementById('code-summary').textContent = item.summary;
-          document.getElementById('code-lines-badge').textContent = `Lines ${item.startLine}-${item.endLine}`;
+          document.getElementById('code-lines-badge').textContent = `Focus ${item.startLine}-${item.endLine} / ${item.totalLines} lines`;
           document.getElementById('track').classList.add('code-active');
 
-          this._rawLines = item.code.split('\n');
-          this._startLine = item.startLine;
-          this._totalChars = item.code.length;
-          this._lineStarts = [];
-          let acc = 0;
-          for (const l of this._rawLines) {
-            this._lineStarts.push(acc);
-            acc += l.length + 1;
-          }
-          // Pre-build DOM rows once so rAF updates never trigger full regex re-highlighting
+          const viewLines = item.viewLines;
           const body = document.getElementById('code-body');
+          body.classList.toggle('compact', viewLines.length >= 28);
           body.innerHTML = '';
-          this._rowEls = this._rawLines.map((_, idx) => {
+
+          this._crucialRows = [];
+          this._totalChars = 0;
+          let acc = 0;
+
+          viewLines.forEach((rawLine, idx) => {
+            const lineNum = item.viewStartLine + idx;
+            const isCrucial = lineNum >= item.startLine && lineNum <= item.endLine;
             const row = document.createElement('div');
-            row.className = 'code-line';
+            row.className = isCrucial ? 'code-line crucial' : 'code-line skeleton';
             const ln = document.createElement('span');
             ln.className = 'ln';
-            ln.textContent = String(item.startLine + idx);
+            ln.textContent = String(lineNum);
             const codeSpan = document.createElement('span');
-            row.appendChild(ln);
-            row.appendChild(codeSpan);
+
+            if (isCrucial) {
+              row.appendChild(ln);
+              row.appendChild(codeSpan);
+              this._crucialRows.push({ text: rawLine, start: acc, el: codeSpan });
+              acc += rawLine.length + 1;
+            } else {
+              // Build deterministic skeleton bars preserving real indentation and token lengths
+              const indentMatch = rawLine.match(/^(\s*)/);
+              const indentSpaces = indentMatch ? indentMatch[1].length : 0;
+              const trimmed = rawLine.trim();
+              const skel = document.createElement('span');
+              skel.className = 'skel-wrap';
+              if (indentSpaces > 0) {
+                const ind = document.createElement('span');
+                ind.className = 'skel-indent';
+                ind.style.width = `${Math.min(indentSpaces * 9, 140)}px`;
+                skel.appendChild(ind);
+              }
+              if (trimmed.length > 0) {
+                const parts = trimmed.split(/\s+/).slice(0, 8);
+                parts.forEach((part) => {
+                  const bar = document.createElement('span');
+                  bar.className = 'skel-bar';
+                  bar.style.width = `${Math.max(12, Math.min(part.length * 7.6, 136))}px`;
+                  skel.appendChild(bar);
+                });
+              }
+              row.appendChild(ln);
+              row.appendChild(skel);
+            }
             body.appendChild(row);
-            return codeSpan;
           });
+
+          this._totalChars = Math.max(1, acc - 1);
           this._lastRenderedChars = -1;
           this._renderAt(0);
         },
         _renderAt(chars) {
           if (chars === this._lastRenderedChars) return;
           this._lastRenderedChars = chars;
-          const pct = this._totalChars ? Math.round((chars / this._totalChars) * 100) : 100;
+          const pct = Math.round((chars / this._totalChars) * 100);
           const done = chars >= this._totalChars;
           document.getElementById('code-progress').textContent = `${pct}%`;
           document.getElementById('code-bar-fill').style.width = `${pct}%`;
 
-          for (let i = 0; i < this._rawLines.length; i += 1) {
-            const lineStart = this._lineStarts[i];
-            const lineText = this._rawLines[i];
-            const localChars = Math.max(0, Math.min(lineText.length, chars - lineStart));
-            const target = this._rowEls[i];
-            if (localChars === 0 && chars < lineStart) {
-              target.innerHTML = '';
+          for (let i = 0; i < this._crucialRows.length; i += 1) {
+            const entry = this._crucialRows[i];
+            const localChars = Math.max(0, Math.min(entry.text.length, chars - entry.start));
+            if (localChars === 0 && chars < entry.start) {
+              entry.el.innerHTML = '';
             } else {
-              const isCurrent = !done && chars >= lineStart && chars <= lineStart + lineText.length;
-              const slice = lineText.slice(0, localChars);
-              target.innerHTML = `${highlightLine(slice)}${isCurrent ? '<span class="caret"></span>' : ''}`;
+              const isCurrent = !done && chars >= entry.start && chars <= entry.start + entry.text.length;
+              const slice = entry.text.slice(0, localChars);
+              entry.el.innerHTML = `${highlightLine(slice)}${isCurrent ? '<span class="caret"></span>' : ''}`;
             }
           }
         },

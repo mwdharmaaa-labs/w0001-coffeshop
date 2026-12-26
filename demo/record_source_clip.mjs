@@ -12,13 +12,15 @@ const STAGE_URL = `file://${path.join(ROOT, 'demo', 'source_stage.html')}`;
 const OUT_DIR = path.join(ROOT, 'demo-out');
 const FRAMES_DIR = path.join(OUT_DIR, '.frames-source');
 
-// Curated crucial excerpts only (never dump full files or boilerplate).
+// Curated crucial excerpts rendered inside their real surrounding skeleton context.
 const EXCERPT_SPECS = [
   {
     path: 'src/features/cart/cart_math.ts',
     role: 'PRICING ENGINE',
     startLine: 21,
     endLine: 29,
+    viewStartLine: 1,
+    viewEndLine: 33,
     summary: 'Live subtotal, promo discount, tax, and item count calculation',
   },
   {
@@ -26,6 +28,8 @@ const EXCERPT_SPECS = [
     role: 'PROMO & STATE',
     startLine: 73,
     endLine: 84,
+    viewStartLine: 66,
+    viewEndLine: 92,
     summary: 'Promo normalization, validation, and user feedback state',
   },
   {
@@ -33,6 +37,8 @@ const EXCERPT_SPECS = [
     role: 'ROUTE MAP',
     startLine: 9,
     endLine: 24,
+    viewStartLine: 1,
+    viewEndLine: 24,
     summary: 'Five-page client router wrapped in the shared AppShell',
   },
 ];
@@ -44,8 +50,10 @@ async function main() {
   const excerpts = [];
   for (const spec of EXCERPT_SPECS) {
     const rawLines = (await readFile(path.join(ROOT, spec.path), 'utf8')).replace(/\r\n/g, '\n').split('\n');
-    const code = rawLines.slice(spec.startLine - 1, spec.endLine).join('\n');
-    excerpts.push({ ...spec, code });
+    const viewEnd = Math.min(rawLines.length, spec.viewEndLine ?? rawLines.length);
+    const viewStart = Math.max(1, spec.viewStartLine ?? 1);
+    const viewLines = rawLines.slice(viewStart - 1, viewEnd);
+    excerpts.push({ ...spec, viewStartLine: viewStart, totalLines: rawLines.length, viewLines });
   }
 
   const browser = await chromium.launch({
