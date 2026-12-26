@@ -81,6 +81,7 @@ async function main() {
   await page.goto(STAGE_URL, { waitUntil: 'domcontentloaded' });
   await page.evaluate((items) => {
     window.__lensCam.init();
+    window.__lensCam.setRestPose({ rigScale: 1.24, rx: 11.2, ry: -2.4, rigY: -6 }, true);
     window.__lensCam.moveCursor(960, 560, 0);
     window.__sourceStage.loadExcerpts(items);
   }, excerpts);
@@ -106,7 +107,7 @@ async function main() {
     const item = excerpts[i];
     await setCaption(page, `0${i + 1} ${item.role}`, `${item.path} (lines ${item.startLine}-${item.endLine})`);
     await page.evaluate((p) => window.__sourceStage.highlightFile(p), item.path);
-    const pt = await zoomIn(page, `[data-source-file="${item.path}"]`, 1.48, 660, 0.48, 'center');
+    const pt = await zoomIn(page, `[data-source-file="${item.path}"]`, 1.18, 660, 0.48, 'center');
     await smoothPause(380);
     await page.evaluate(({ x, y }) => window.__lensCam.rippleAt(x, y, true), pt);
     if (i === 0) markStill('src-02-excerpt-focus');
@@ -129,7 +130,7 @@ async function main() {
   }
 
   await clearCaption(page);
-  await page.evaluate(() => window.__lensCam.tiltHero({ rigScale: 0.84, rx: 12.2, ry: -2.6, rigY: -10 }, 760));
+  await page.evaluate(() => window.__lensCam.tiltHero({ rigScale: 1.26, rx: 12.0, ry: -2.8, rigY: -6 }, 760));
   await smoothPause(1000);
 
   recording = false;

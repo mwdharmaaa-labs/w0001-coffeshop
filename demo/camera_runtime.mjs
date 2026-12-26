@@ -10,18 +10,19 @@ export const CAMERA_INIT_SCRIPT = () => {
     t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
   const REST_POSE = {
-    rigScale: 0.85,
-    rx: 11.5,
-    ry: -2.2,
+    rigScale: 1,
+    rx: 0,
+    ry: 0,
     rz: 0,
     rigX: 0,
-    rigY: -12,
+    rigY: 0,
     screenScale: 1,
     tx: 0,
     ty: 0,
   };
 
-  let cam = { ...REST_POSE };
+  let restPose = { ...REST_POSE };
+  let cam = { ...restPose };
   let anim = null;
   let cursor = { x: 960, y: 540 };
   let cursorAnim = null;
@@ -262,25 +263,52 @@ export const CAMERA_INIT_SCRIPT = () => {
 
     if (!isSourceMode()) {
       const root = document.getElementById('root');
-      if (root && !document.getElementById('lens-studio-bg')) {
-        const bg = document.createElement('div');
-        bg.id = 'lens-studio-bg';
-        bg.innerHTML = `
-          <div id="lens-desk-horizon" aria-hidden="true"></div>
-          <div id="lens-laptop-rig">
-            <div id="lens-laptop-lid">
-              <div id="lens-webcam-dot" aria-hidden="true"></div>
-              <div id="lens-screen-bezel">
-                <div id="lens-screen-zoom">
-                  <div id="lens-screen-scroll"></div>
-                </div>
-                <div id="lens-screen-glare" aria-hidden="true"></div>
-              </div>
-              <div id="lens-laptop-base" aria-hidden="true"></div>
-            </div>
-          </div>
+      if (root && !document.getElementById('lens-screen-zoom')) {
+        const flatStyle = document.createElement('style');
+        flatStyle.id = 'lens-flat-style';
+        flatStyle.textContent = `
+          html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 1920px !important;
+            height: 1080px !important;
+            overflow: hidden !important;
+            background: #fafafa !important;
+          }
+          #lens-flat-stage {
+            position: fixed;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            background: #fafafa;
+          }
+          #lens-screen-zoom {
+            position: relative;
+            width: 1920px;
+            height: 1080px;
+            transform-origin: 0 0;
+            will-change: transform;
+          }
+          #lens-screen-scroll {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: #fafafa;
+            scrollbar-width: none;
+          }
+          #lens-screen-scroll::-webkit-scrollbar {
+            display: none;
+          }
         `;
-        document.body.insertBefore(bg, root);
+        document.head.appendChild(flatStyle);
+
+        const stage = document.createElement('div');
+        stage.id = 'lens-flat-stage';
+        stage.innerHTML = `<div id="lens-screen-zoom"><div id="lens-screen-scroll"></div></div>`;
+        document.body.insertBefore(stage, root);
         document.getElementById('lens-screen-scroll').appendChild(root);
       }
     }
@@ -328,8 +356,8 @@ export const CAMERA_INIT_SCRIPT = () => {
       if (p >= 1) cursorAnim = null;
     }
 
-    // Subtle low-angle gimbal breathing drift during overview so frames stay alive
-    const driftFactor = clamp(1.35 - cam.screenScale, 0, 1);
+    // Subtle low-angle gimbal breathing drift applies in source mode only.
+    const driftFactor = isSourceMode() ? clamp(1.35 - cam.screenScale, 0, 1) : 0;
     const t = now * 0.0011;
     const driftRx = Math.sin(t * 0.9) * 0.48 * driftFactor;
     const driftRy = Math.cos(t * 0.72) * 0.85 * driftFactor;
@@ -438,15 +466,25 @@ export const CAMERA_INIT_SCRIPT = () => {
       const tx = clamp(targetScreenX - cx * scale, vw - vw * scale, 0);
       const ty = clamp(vh * verticalBias - cy * scale, vh - vh * scale, 0);
       animateCamTo(
-        {
-          rigScale: Math.min(0.96, 0.87 + (scale - 1) * 0.055),
-          rx: Math.max(3.6, 10.5 - (scale - 1) * 3.8),
-          ry: 0,
-          rigY: -4,
-          screenScale: scale,
-          tx,
-          ty,
-        },
+        isSourceMode()
+          ? {
+              rigScale: Math.max(restPose.rigScale, Math.min(1.36, restPose.rigScale + (scale - 1) * 0.16)),
+              rx: Math.max(6.5, restPose.rx - (scale - 1) * 3.0),
+              ry: restPose.ry * 0.45,
+              rigY: restPose.rigY,
+              screenScale: scale,
+              tx,
+              ty,
+            }
+          : {
+              rigScale: 1,
+              rx: 0,
+              ry: 0,
+              rigY: 0,
+              screenScale: scale,
+              tx,
+              ty,
+            },
         durationMs,
         'inout',
       );
@@ -455,13 +493,20 @@ export const CAMERA_INIT_SCRIPT = () => {
       moveCursor(960 + (screenX - 960) * 0.88, 540 + (screenY - 540) * 0.88, Math.max(300, durationMs - 80));
       return { x: screenX, y: screenY };
     },
+    setRestPose(opts = {}, snap = false) {
+      restPose = { ...restPose, ...opts };
+      if (snap) {
+        cam = { ...restPose };
+        anim = null;
+      }
+    },
     tiltHero(opts = {}, durationMs = 700) {
       ensureStage();
-      animateCamTo({ ...REST_POSE, ...opts }, durationMs, 'inout');
+      animateCamTo({ ...restPose, ...opts }, durationMs, 'inout');
     },
     resetCamera(durationMs = 640) {
       ensureStage();
-      animateCamTo(REST_POSE, durationMs, 'inout');
+      animateCamTo(restPose, durationMs, 'inout');
     },
     rippleAt(x, y, light = false) {
       ensureStage();

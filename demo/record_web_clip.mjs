@@ -150,11 +150,10 @@ async function main() {
   await smoothPause(1050);
   markStill('web-07-locations');
 
-  // About tab + closing hero tilt
+  // About tab + clean closing hold
   await cinematicNavLoop(page, 'about', '08 ABOUT', 'Closing the tour with the studio story');
   await page.locator('[data-page="about"]').waitFor({ state: 'visible' });
   await clearCaption(page);
-  await page.evaluate(() => window.__lensCam.tiltHero({ rigScale: 0.84, rx: 12.2, ry: 2.2, rigY: -10 }, 760));
   await smoothPause(1100);
 
   recording = false;

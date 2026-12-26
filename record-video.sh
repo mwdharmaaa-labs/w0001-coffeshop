@@ -104,8 +104,8 @@ cat > "${PROJECT_DIR}/demo-out/index.html" <<'HTML'
   </head>
   <body>
     <div class="wrap">
-      <h1>Kroma Coffee Review Clips (1080p60 Low-Angle WebM)</h1>
-      <p>Clip 1 walks through the live coffee shop app in a smooth 60fps low-angle laptop view. Clip 2 highlights only the 3 crucial source code excerpts.</p>
+      <h1>Kroma Coffee Review Clips (1080p60 WebM)</h1>
+      <p>Clip 1 walks through the live coffee shop app in clean flat full-screen 60fps. Clip 2 highlights only the 3 crucial source code excerpts in a full-bleed low-angle tilted view.</p>
       <h2>Clip 1: Website Review (01-web-review-1080p.webm)</h2>
       <video src="01-web-review-1080p.webm" controls playsinline></video>
       <h2>Clip 2: Curated Source Code Review (02-source-code-review-1080p.webm)</h2>
