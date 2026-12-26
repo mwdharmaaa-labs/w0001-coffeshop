@@ -11,42 +11,41 @@ const ROOT = process.cwd();
 const STAGE_URL = `file://${path.join(ROOT, 'demo', 'source_stage.html')}`;
 const OUT_DIR = path.join(ROOT, 'demo-out');
 const FRAMES_DIR = path.join(OUT_DIR, '.frames-source');
-const STILLS_DIR = path.join(OUT_DIR, 'stills');
-const TARGET_FILE = 'src/features/cart/cart_math.ts';
 
-const TREE_PATHS = [
-  { type: 'folder', label: 'src/app' },
-  { type: 'file', label: 'router.tsx', path: 'src/app/router.tsx' },
-  { type: 'file', label: 'navbar.tsx', path: 'src/app/navbar.tsx' },
-  { type: 'folder', label: 'src/features/cart' },
-  { type: 'file', label: 'cart.types.ts', path: 'src/features/cart/cart.types.ts' },
-  { type: 'file', label: 'cart_math.ts', path: 'src/features/cart/cart_math.ts' },
-  { type: 'file', label: 'cart_context.tsx', path: 'src/features/cart/cart_context.tsx' },
-  { type: 'file', label: 'cart_drawer.tsx', path: 'src/features/cart/cart_drawer.tsx' },
-  { type: 'folder', label: 'src/features/menu' },
-  { type: 'file', label: 'menu_page.tsx', path: 'src/features/menu/menu_page.tsx' },
-  { type: 'file', label: 'customize_modal.tsx', path: 'src/features/menu/components/customize_modal.tsx' },
-  { type: 'folder', label: 'src/features/roasts' },
-  { type: 'file', label: 'roasts_page.tsx', path: 'src/features/roasts/roasts_page.tsx' },
-  { type: 'folder', label: 'src/features/locations' },
-  { type: 'file', label: 'locations_page.tsx', path: 'src/features/locations/locations_page.tsx' },
+// Curated crucial excerpts only (never dump full files or boilerplate).
+const EXCERPT_SPECS = [
+  {
+    path: 'src/features/cart/cart_math.ts',
+    role: 'PRICING ENGINE',
+    startLine: 21,
+    endLine: 29,
+    summary: 'Live subtotal, promo discount, tax, and item count calculation',
+  },
+  {
+    path: 'src/features/cart/cart_context.tsx',
+    role: 'PROMO & STATE',
+    startLine: 73,
+    endLine: 84,
+    summary: 'Promo normalization, validation, and user feedback state',
+  },
+  {
+    path: 'src/app/router.tsx',
+    role: 'ROUTE MAP',
+    startLine: 9,
+    endLine: 24,
+    summary: 'Five-page client router wrapped in the shared AppShell',
+  },
 ];
 
 async function main() {
   await rm(FRAMES_DIR, { recursive: true, force: true });
   await mkdir(FRAMES_DIR, { recursive: true });
-  await mkdir(STILLS_DIR, { recursive: true });
 
-  const entries = [];
-  let targetContent = '';
-  for (const item of TREE_PATHS) {
-    if (item.type === 'folder') {
-      entries.push(item);
-      continue;
-    }
-    const raw = (await readFile(path.join(ROOT, item.path), 'utf8')).replace(/\r\n/g, '\n').trimEnd();
-    entries.push({ ...item, lines: raw.split('\n').length });
-    if (item.path === TARGET_FILE) targetContent = raw;
+  const excerpts = [];
+  for (const spec of EXCERPT_SPECS) {
+    const rawLines = (await readFile(path.join(ROOT, spec.path), 'utf8')).replace(/\r\n/g, '\n').split('\n');
+    const code = rawLines.slice(spec.startLine - 1, spec.endLine).join('\n');
+    excerpts.push({ ...spec, code });
   }
 
   const browser = await chromium.launch({
@@ -59,77 +58,79 @@ async function main() {
 
   const client = await context.newCDPSession(page);
   const frames = [];
-  let seq = 0, pausedAt = null, pausedTotal = 0, recording = false;
+  const stillMarks = [];
+  let seq = 0;
+  let firstTs = null;
+  let recording = false;
+
+  const markStill = (name) => {
+    const last = frames[frames.length - 1];
+    stillMarks.push({ name, sec: last && firstTs !== null ? Number((last.tMs - firstTs) / 1000).toFixed(3) : '0.500' });
+  };
 
   client.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
     try { await client.send('Page.screencastFrameAck', { sessionId }); } catch { return; }
     if (!recording) return;
-    const rawMs = metadata?.timestamp ? metadata.timestamp * 1000 : Date.now();
+    const tMs = metadata?.timestamp ? metadata.timestamp * 1000 : performance.now();
+    if (firstTs === null) firstTs = tMs;
     const fileName = `f-${String(++seq).padStart(5, '0')}.jpg`;
     await writeFile(path.join(FRAMES_DIR, fileName), Buffer.from(data, 'base64'));
-    frames.push({ fileName, tMs: rawMs - pausedTotal });
+    frames.push({ fileName, tMs });
   });
 
-  const startCast = async () => {
-    recording = true;
-    await client.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
-  };
-  const snapStill = async (name) => {
-    pausedAt = Date.now();
-    recording = false;
-    await client.send('Page.stopScreencast');
-    await waitFrames(page, 2);
-    await page.screenshot({ path: path.join(STILLS_DIR, `${name}.png`) });
-    pausedTotal += Date.now() - pausedAt;
-    pausedAt = null;
-    await startCast();
-  };
-
   await page.goto(STAGE_URL, { waitUntil: 'domcontentloaded' });
-  await page.evaluate((list) => {
+  await page.evaluate((items) => {
     window.__lensCam.init();
-    window.__lensCam.moveCursor(960, 520, 0);
-    window.__sourceStage.loadTree(list);
-  }, entries);
-  await waitFrames(page, 3);
-  await startCast();
+    window.__lensCam.moveCursor(960, 560, 0);
+    window.__sourceStage.loadExcerpts(items);
+  }, excerpts);
+  await waitFrames(page, 4);
 
-  // Beat 1: Zoom into standalone source explorer, trigger top-to-bottom reveal
-  await setCaption(page, '01 SOURCE TREE', 'Zooming into Kroma Coffee repository structure');
-  await zoomIn(page, '#explorer-shell', 1.28, 560, 0.44);
-  await page.evaluate(() => window.__sourceStage.revealTree());
-  await smoothPause(2000);
-  await snapStill('src-01-tree-reveal');
+  recording = true;
+  await client.send('Page.startScreencast', {
+    format: 'jpeg',
+    quality: 92,
+    maxWidth: 1920,
+    maxHeight: 1080,
+    everyNthFrame: 1,
+  });
 
-  // Beat 2: Dramatic left-anchored zoom (2.4x) onto cart_math.ts
-  await setCaption(page, '02 FILE FOCUS', `Zooming in on ${TARGET_FILE}`);
-  await page.evaluate((p) => window.__sourceStage.highlightFile(p), TARGET_FILE);
-  const pt = await zoomIn(page, `[data-source-file="${TARGET_FILE}"]`, 2.4, 580, 0.48, 'left');
-  await smoothPause(600);
-  await snapStill('src-02-file-zoom');
+  // Hero low-angle overview with staggered card reveal
+  await setCaption(page, 'CORE HIGHLIGHTS', 'Focusing only on the 3 crucial modules that power Kroma Coffee');
+  await page.evaluate(() => window.__sourceStage.revealCards());
+  await smoothPause(1900);
+  markStill('src-01-curated-overview');
 
-  // Beat 3: Light ripple click -> slide horizontally into code editor
-  await page.evaluate(({ x, y }) => window.__lensCam.rippleAt(x, y, true), pt);
-  await setCaption(page, '03 CINEMATIC SLIDE', 'Sliding into live top-to-bottom code playback');
-  await page.evaluate(({ p, c }) => window.__sourceStage.slideToCode(p, c), { p: TARGET_FILE, c: targetContent });
-  await smoothPause(150);
-  await zoomOut(page, 480);
-  await smoothPause(300);
+  // Cycle through each crucial excerpt smoothly
+  for (let i = 0; i < excerpts.length; i += 1) {
+    const item = excerpts[i];
+    await setCaption(page, `0${i + 1} ${item.role}`, `${item.path} (lines ${item.startLine}-${item.endLine})`);
+    await page.evaluate((p) => window.__sourceStage.highlightFile(p), item.path);
+    const pt = await zoomIn(page, `[data-source-file="${item.path}"]`, 1.48, 660, 0.48, 'center');
+    await smoothPause(380);
+    await page.evaluate(({ x, y }) => window.__lensCam.rippleAt(x, y, true), pt);
+    if (i === 0) markStill('src-02-excerpt-focus');
 
-  // Beat 4: Frame editor tightly and type real source code cinematically top-to-bottom
-  await setCaption(page, '04 SOURCE CODE', `Typing ${TARGET_FILE} live from top to bottom`);
-  await zoomIn(page, '#explorer-shell', 1.22, 500, 0.46);
-  const typingPromise = page.evaluate(() => window.__sourceStage.playTyping(2, 18));
-  await smoothPause(2800);
-  await snapStill('src-03-typing-mid');
-  await typingPromise;
-  await setCaption(page, '04 COMPLETE', `${TARGET_FILE} rendered cleanly at 100%`);
-  await smoothPause(1300);
-  await snapStill('src-04-typing-done');
+    await page.evaluate((ex) => window.__sourceStage.openExcerpt(ex), item);
+    await smoothPause(260);
+    await zoomOut(page, 620);
+    await smoothPause(240);
 
-  await zoomOut(page, 500);
+    await page.evaluate(() => window.__sourceStage.playTyping(2100));
+    await smoothPause(1150);
+    if (i === 0) markStill('src-03-pricing-code');
+    if (i === 1) markStill('src-04-promo-code');
+    if (i === 2) markStill('src-05-router-code');
+
+    if (i < excerpts.length - 1) {
+      await page.evaluate(() => window.__sourceStage.showOverview());
+      await smoothPause(680);
+    }
+  }
+
   await clearCaption(page);
-  await smoothPause(600);
+  await page.evaluate(() => window.__lensCam.tiltHero({ rigScale: 0.84, rx: 12.2, ry: -2.6, rigY: -10 }, 760));
+  await smoothPause(1000);
 
   recording = false;
   await client.send('Page.stopScreencast');
@@ -137,12 +138,14 @@ async function main() {
 
   const lines = [];
   for (let i = 0; i < frames.length; i += 1) {
-    const dur = Math.max(0.016, Math.min(frames[i + 1] ? (frames[i + 1].tMs - frames[i].tMs) / 1000 : 0.6, 3.0));
-    lines.push(`file '${frames[i].fileName}'`, `duration ${dur.toFixed(4)}`);
+    const rawDur = frames[i + 1] ? (frames[i + 1].tMs - frames[i].tMs) / 1000 : 0.25;
+    const dur = Math.max(0.016, Math.min(rawDur, 1.5));
+    lines.push(`file '${frames[i].fileName}'`, `duration ${dur.toFixed(5)}`);
   }
   lines.push(`file '${frames[frames.length - 1].fileName}'`);
   await writeFile(path.join(FRAMES_DIR, 'concat.txt'), `${lines.join('\n')}\n`, 'utf8');
-  console.log(`[OK] Clip 2 captured: ${frames.length} frames`);
+  await writeFile(path.join(FRAMES_DIR, 'stills.json'), JSON.stringify(stillMarks, null, 2), 'utf8');
+  console.log(`[OK] Clip 2 captured: ${frames.length} frames, ${stillMarks.length} still marks`);
 }
 
 main().catch((err) => { console.error('[x] Clip 2 failed:', err); process.exit(1); });

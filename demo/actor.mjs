@@ -1,5 +1,4 @@
-// Choreography helpers enforcing the LensDeck review pattern:
-// Zoom in -> pointer arrives -> click with ripple -> immediate zoom out.
+// Choreography helpers for smooth 60fps low-angle camera motion and ripple clicks.
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -31,7 +30,7 @@ export async function zoomIn(
   page,
   selector,
   scale = 1.9,
-  durationMs = 540,
+  durationMs = 700,
   verticalBias = 0.45,
   anchorX = 'center',
 ) {
@@ -42,14 +41,14 @@ export async function zoomIn(
   if (!point) {
     throw new Error(`Camera focus target not found: ${selector}`);
   }
-  await wait(durationMs + 80);
+  await wait(durationMs + 90);
   await waitFrames(page, 2);
   return point;
 }
 
-export async function zoomOut(page, durationMs = 460) {
+export async function zoomOut(page, durationMs = 640) {
   await page.evaluate((dur) => window.__lensCam.resetCamera(dur), durationMs);
-  await wait(durationMs + 60);
+  await wait(durationMs + 80);
   await waitFrames(page, 2);
 }
 
@@ -62,36 +61,14 @@ export async function clickWithRipple(page, selector, anchorX = 'center') {
   }
   const cx =
     anchorX === 'left'
-      ? box.x + Math.min(200, box.width * 0.16)
+      ? box.x + Math.min(200, box.width * 0.18)
       : box.x + box.width / 2;
   const cy = box.y + box.height / 2;
-  await page.evaluate(({ x, y }) => window.__lensCam.moveCursor(x, y, 160), { x: cx, y: cy });
-  await wait(120);
+  await page.evaluate(({ x, y }) => window.__lensCam.moveCursor(x, y, 220), { x: cx, y: cy });
+  await wait(160);
   await page.evaluate(({ x, y }) => window.__lensCam.rippleAt(x, y), { x: cx, y: cy });
-  await el.click({ force: true });
+  await el.evaluate((node) => node.click());
   await waitFrames(page, 3);
-}
-
-export async function zoomClickUnzoom(page, selector, opts = {}) {
-  const {
-    tag = 'NAV',
-    caption = '',
-    scale = 2.05,
-    zoomInMs = 520,
-    zoomOutMs = 440,
-    dwellBeforeClickMs = 260,
-    dwellAfterClickMs = 120,
-    verticalBias = 0.42,
-  } = opts;
-
-  if (caption) {
-    await setCaption(page, tag, caption);
-  }
-  await zoomIn(page, selector, scale, zoomInMs, verticalBias);
-  await wait(dwellBeforeClickMs);
-  await clickWithRipple(page, selector);
-  await wait(dwellAfterClickMs);
-  await zoomOut(page, zoomOutMs);
 }
 
 export async function smoothPause(ms) {

@@ -3,169 +3,360 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kroma Coffee Source Code Review Stage</title>
+    <title>Kroma Coffee Curated Source Review</title>
     <style>
       * { box-sizing: border-box; }
-      body {
+      html, body {
         margin: 0;
-        background: #09090b;
-        color: #f4f4f5;
-        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        min-height: 100vh;
-        overflow: hidden;
-      }
-      #stage {
+        padding: 0;
         width: 1920px;
         height: 1080px;
+        background: #070709;
+        color: #f4f4f5;
+        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        overflow: hidden;
+      }
+      #source-studio-bg {
+        position: fixed;
+        inset: 0;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: radial-gradient(circle at 50% 0%, #18181b 0%, #09090b 65%);
+        perspective: 1750px;
+        perspective-origin: 50% 64%;
+        background:
+          radial-gradient(ellipse 120% 62% at 50% 96%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.02) 38%, transparent 72%),
+          radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255, 255, 255, 0.045) 0%, transparent 65%),
+          linear-gradient(180deg, #0b0b0e 0%, #070709 68%, #0e0e12 100%);
+      }
+      #source-desk-horizon {
+        position: fixed;
+        left: -10%;
+        right: -10%;
+        bottom: -240px;
+        height: 420px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        background:
+          radial-gradient(ellipse 60% 45% at 50% 0%, rgba(255, 255, 255, 0.09) 0%, transparent 70%),
+          linear-gradient(180deg, rgba(24, 24, 28, 0.72) 0%, rgba(6, 6, 8, 0.98) 100%);
+        transform: rotateX(72deg);
+        transform-origin: 50% 0%;
+        pointer-events: none;
+      }
+      #source-laptop-rig {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        transform-style: preserve-3d;
+        transform-origin: 50% 66%;
+        will-change: transform;
+      }
+      .laptop-lid {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        padding: 16px 16px 20px;
+        border-radius: 30px;
+        background: linear-gradient(155deg, #27272c 0%, #111114 48%, #0c0c0f 100%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow:
+          0 52px 110px rgba(0, 0, 0, 0.88),
+          0 16px 40px rgba(0, 0, 0, 0.65),
+          inset 0 1px 0 rgba(255, 255, 255, 0.24),
+          inset 0 -2px 8px rgba(0, 0, 0, 0.7);
+      }
+      .webcam-dot {
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        width: 6px;
+        height: 6px;
+        margin-left: -3px;
+        border-radius: 9999px;
+        background: radial-gradient(circle at 35% 35%, #52525b, #141417 75%);
+        z-index: 4;
+      }
+      .laptop-base {
+        position: absolute;
+        left: 3%;
+        right: 3%;
+        bottom: -24px;
+        height: 28px;
+        border-radius: 4px 4px 18px 18px;
+        background: linear-gradient(180deg, #2e2e35 0%, #17171b 55%, #0c0c0f 100%);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.9);
+        transform: rotateX(-58deg);
+        transform-origin: 50% 0%;
+        pointer-events: none;
+      }
+      .laptop-base::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 220px;
+        height: 8px;
+        margin-left: -110px;
+        border-radius: 0 0 8px 8px;
+        background: #0f0f12;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-top: none;
+      }
+      .screen-bezel {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #0e0e11;
+      }
+      #source-screen-zoom {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-origin: 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+          radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 55%),
+          #0c0c0f;
+        will-change: transform;
+      }
+      .screen-glare {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(122deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.015) 26%, transparent 48%),
+          radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.24) 100%);
       }
       .shell {
-        width: 1320px;
-        height: 820px;
+        width: 1480px;
+        height: 840px;
         border-radius: 22px;
         border: 1px solid rgba(255, 255, 255, 0.12);
-        background: #111113;
-        box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+        background: #121215;
+        box-shadow: 0 36px 96px rgba(0, 0, 0, 0.72);
         overflow: hidden;
         display: flex;
         flex-direction: column;
       }
       .chrome {
-        height: 48px;
+        height: 54px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 20px;
+        padding: 0 24px;
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        background: #141417;
+        background: #16161a;
       }
       .dots { display: flex; gap: 8px; }
-      .dot { width: 11px; height: 11px; border-radius: 9999px; background: #2e2e33; }
-      .title { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; color: #a1a1aa; }
-      .badge { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; color: #d4d4d8; background: #222226; padding: 4px 10px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.08); }
+      .dot { width: 11px; height: 11px; border-radius: 9999px; background: #2e2e34; }
+      .title { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13.5px; color: #b4b4bc; }
+      .badge {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        color: #f4f4f5;
+        background: #232329;
+        padding: 5px 12px;
+        border-radius: 9999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
       .viewport { position: relative; flex: 1; overflow: hidden; }
       .track {
         display: flex;
         width: 200%;
         height: 100%;
-        transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: transform;
       }
       .track.code-active { transform: translateX(-50%); }
-      .pane { width: 50%; height: 100%; padding: 28px 34px; overflow: hidden; }
-      .tree-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-      .tree-header h2 { margin: 0; font-size: 18px; font-weight: 600; color: #fafafa; }
-      .tree-header span { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: #71717a; }
-      .tree-list { display: flex; flex-direction: column; gap: 7px; }
-      .tree-row {
+      .pane { width: 50%; height: 100%; padding: 40px 48px; overflow: hidden; display: flex; flex-direction: column; }
+      .tree-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 28px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .tree-kicker {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #8b8b95;
+        margin-bottom: 8px;
+      }
+      .tree-header h2 { margin: 0; font-size: 28px; font-weight: 600; color: #fafafa; letter-spacing: -0.025em; }
+      .tree-count { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; color: #a1a1aa; }
+      .tree-list { display: flex; flex-direction: column; gap: 16px; }
+      .excerpt-card {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 9px 14px;
-        border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        background: #17171a;
-        font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 13px;
-        color: #e4e4e7;
+        padding: 26px 28px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: linear-gradient(180deg, #19191d 0%, #151518 100%);
         opacity: 0;
-        transform: translateY(-10px);
+        transform: translateY(16px);
+        transition: border-color 260ms ease, background 260ms ease, opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
       }
-      .tree-row.folder {
-        background: transparent;
-        border-color: transparent;
+      .excerpt-card.reveal { opacity: 1; transform: translateY(0); }
+      .excerpt-card.active {
+        border-color: rgba(255, 255, 255, 0.48);
+        background: linear-gradient(180deg, #222228 0%, #1b1b20 100%);
+      }
+      .card-left { display: flex; flex-direction: column; gap: 8px; }
+      .card-role {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
         color: #a1a1aa;
-        font-size: 11.5px;
         text-transform: uppercase;
-        letter-spacing: 0.08em;
-        padding: 8px 6px 2px;
       }
-      .tree-row.reveal {
-        animation: rowDown 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      .card-path { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 20px; color: #fafafa; font-weight: 500; }
+      .card-desc { font-size: 15px; color: #b4b4bc; }
+      .card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+      .card-lines {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 12.5px;
+        color: #d4d4d8;
+        padding: 5px 12px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.09);
       }
-      .tree-row.target-hover {
-        border-color: rgba(255, 255, 255, 0.45);
-        background: #222227;
-      }
-      .row-meta { font-size: 11px; color: #71717a; }
-      @keyframes rowDown {
-        to { opacity: 1; transform: translateY(0); }
-      }
+      .card-idx { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; color: #71717a; }
       .code-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding-bottom: 14px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 13px;
+        font-size: 14px;
       }
-      .code-bar { height: 2px; width: 100%; background: rgba(255, 255, 255, 0.08); margin-bottom: 18px; }
-      .code-bar-fill { height: 100%; width: 0%; background: #fafafa; transition: width 80ms linear; }
+      .code-meta-left { display: flex; align-items: center; gap: 12px; }
+      .code-role-pill {
+        padding: 4px 10px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fafafa;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .code-range { color: #a1a1aa; font-size: 13px; }
+      .code-bar { height: 2px; width: 100%; background: rgba(255, 255, 255, 0.08); margin-bottom: 26px; overflow: hidden; }
+      .code-bar-fill { height: 100%; width: 0%; background: #fafafa; }
       .code-body {
         font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 15px;
-        line-height: 1.56;
+        font-size: 19px;
+        line-height: 1.72;
         white-space: pre;
         color: #e4e4e7;
+        flex: 1;
       }
-      .code-line { display: flex; min-height: 23px; }
-      .ln { width: 42px; text-align: right; margin-right: 22px; color: #52525b; user-select: none; flex-shrink: 0; }
+      .code-line { display: flex; min-height: 32px; }
+      .ln { width: 48px; text-align: right; margin-right: 26px; color: #52525b; user-select: none; flex-shrink: 0; }
+      .code-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 12.5px;
+        color: #8b8b95;
+      }
       .tk-kw { color: #ffffff; font-weight: 600; }
-      .tk-str { color: #a1a1aa; }
+      .tk-str { color: #b4b4bc; }
       .tk-type { color: #f4f4f5; }
       .tk-num { color: #d4d4d8; }
       .tk-punct { color: #71717a; }
-      .caret { display: inline-block; width: 2px; height: 17px; background: #ffffff; vertical-align: middle; margin-left: 2px; animation: blink 880ms steps(1,end) infinite; }
+      .caret {
+        display: inline-block;
+        width: 2.5px;
+        height: 20px;
+        background: #ffffff;
+        vertical-align: middle;
+        margin-left: 2px;
+        animation: blink 820ms steps(1, end) infinite;
+      }
       @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
     </style>
   </head>
-  <body>
-    <div id="stage">
-      <div class="shell" id="explorer-shell">
-        <div class="chrome">
-          <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-          <div class="title" id="chrome-title">kroma-coffee / src</div>
-          <div class="badge" id="chrome-badge">Explorer</div>
-        </div>
-        <div class="viewport">
-          <div class="track" id="track">
-            <section class="pane" id="tree-pane">
-              <div class="tree-header">
-                <h2>Project Source Tree</h2>
-                <span id="tree-count">0 files</span>
+  <body data-cinema-mode="source">
+    <div id="source-studio-bg">
+      <div id="source-desk-horizon" aria-hidden="true"></div>
+      <div id="source-laptop-rig">
+        <div class="laptop-lid">
+          <div class="webcam-dot" aria-hidden="true"></div>
+          <div class="screen-bezel">
+            <div id="source-screen-zoom">
+              <div class="shell" id="explorer-shell">
+                <div class="chrome">
+                  <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                  <div class="title" id="chrome-title">kroma-coffee / core highlights</div>
+                  <div class="badge" id="chrome-badge">Curated Excerpts</div>
+                </div>
+                <div class="viewport">
+                  <div class="track" id="track">
+                    <section class="pane" id="tree-pane">
+                      <div class="tree-header">
+                        <div>
+                          <div class="tree-kicker">Architecture Highlights</div>
+                          <h2>Crucial Source Modules</h2>
+                        </div>
+                        <span class="tree-count" id="tree-count">3 key excerpts</span>
+                      </div>
+                      <div class="tree-list" id="tree-list"></div>
+                    </section>
+                    <section class="pane" id="code-pane">
+                      <div class="code-head">
+                        <div class="code-meta-left">
+                          <span class="code-role-pill" id="active-role">PRICING ENGINE</span>
+                          <span id="active-file-path">src/features/cart/cart_math.ts</span>
+                        </div>
+                        <span class="code-range" id="code-progress">0%</span>
+                      </div>
+                      <div class="code-bar"><div class="code-bar-fill" id="code-bar-fill"></div></div>
+                      <div class="code-body" id="code-body"></div>
+                      <div class="code-footer">
+                        <span id="code-summary">Subtotal, promo discount, tax, and item count calculation</span>
+                        <span id="code-lines-badge">Lines 21-29</span>
+                      </div>
+                    </section>
+                  </div>
+                </div>
               </div>
-              <div class="tree-list" id="tree-list"></div>
-            </section>
-            <section class="pane" id="code-pane">
-              <div class="code-head">
-                <span id="active-file-path">src/features/cart/cart_math.ts</span>
-                <span id="code-progress" style="color:#a1a1aa">Line 0 / 0 (0%)</span>
-              </div>
-              <div class="code-bar"><div class="code-bar-fill" id="code-bar-fill"></div></div>
-              <div class="code-body" id="code-body"></div>
-            </section>
+            </div>
+            <div class="screen-glare" aria-hidden="true"></div>
           </div>
+          <div class="laptop-base" aria-hidden="true"></div>
         </div>
       </div>
     </div>
     <script>
       const KEYWORDS = new Set(['import','export','from','const','let','function','return','type','interface','try','catch','as','new','null','true','false','if']);
-      const TOKEN_RE = /('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b|[{}()[\].,:;<>!=+\-*/?&|]+)/g;
+      const TOKEN_RE = /('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b|[{}()[\].,:;<>!=+\-*/?&|]+)/g;
 
       function escapeHtml(s) {
-        return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+        return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       }
-      function highlight(line) {
+      function highlightLine(line) {
         let out = '', cur = 0;
         for (const m of line.matchAll(TOKEN_RE)) {
           const i = m.index || 0;
           if (i > cur) out += escapeHtml(line.slice(cur, i));
           const raw = m[0];
           let cls = '';
-          if (raw[0] === "'" || raw[0] === '"') cls = 'tk-str';
+          if (raw[0] === "'" || raw[0] === '"' || raw[0] === '`') cls = 'tk-str';
           else if (/^\d/.test(raw)) cls = 'tk-num';
           else if (KEYWORDS.has(raw)) cls = 'tk-kw';
           else if (/^[A-Z]/.test(raw)) cls = 'tk-type';
@@ -178,66 +369,117 @@
       }
 
       window.__sourceStage = {
-        loadTree(entries) {
+        loadExcerpts(items) {
           const list = document.getElementById('tree-list');
           list.innerHTML = '';
-          const fileCount = entries.filter(e => e.type === 'file').length;
-          document.getElementById('tree-count').textContent = `${fileCount} files`;
-          entries.forEach((entry, idx) => {
+          document.getElementById('tree-count').textContent = `${items.length} key excerpts`;
+          items.forEach((item, idx) => {
             const el = document.createElement('div');
-            el.className = entry.type === 'folder' ? 'tree-row folder' : 'tree-row file';
-            if (entry.path) el.dataset.sourceFile = entry.path;
-            el.innerHTML = entry.type === 'folder'
-              ? `<span>${entry.label}</span>`
-              : `<span>${entry.label}</span><span class="row-meta">${entry.lines} lines</span>`;
-            el.dataset.delay = String(Math.min(idx * 55, 1100));
+            el.className = 'excerpt-card';
+            el.dataset.sourceFile = item.path;
+            el.innerHTML = `
+              <div class="card-left">
+                <span class="card-role">${item.role}</span>
+                <span class="card-path">${item.path}</span>
+                <span class="card-desc">${item.summary}</span>
+              </div>
+              <div class="card-right">
+                <span class="card-lines">Lines ${item.startLine}-${item.endLine}</span>
+                <span class="card-idx">0${idx + 1} / 0${items.length}</span>
+              </div>
+            `;
             list.appendChild(el);
           });
         },
-        revealTree() {
-          document.querySelectorAll('.tree-row').forEach((el) => {
-            el.style.animationDelay = `${el.dataset.delay || 0}ms`;
-            el.classList.add('reveal');
+        revealCards() {
+          document.querySelectorAll('.excerpt-card').forEach((el, idx) => {
+            window.setTimeout(() => el.classList.add('reveal'), idx * 140);
           });
         },
         highlightFile(filePath) {
-          const el = document.querySelector(`[data-source-file="${filePath}"]`);
-          if (el) el.classList.add('target-hover');
+          document.querySelectorAll('.excerpt-card').forEach((el) => {
+            el.classList.toggle('active', el.dataset.sourceFile === filePath);
+          });
         },
-        slideToCode(filePath, content) {
-          document.getElementById('chrome-title').textContent = `kroma-coffee / ${filePath}`;
-          document.getElementById('chrome-badge').textContent = 'TypeScript';
-          document.getElementById('active-file-path').textContent = filePath;
+        showOverview() {
+          document.getElementById('track').classList.remove('code-active');
+          document.getElementById('chrome-title').textContent = 'kroma-coffee / core highlights';
+          document.getElementById('chrome-badge').textContent = 'Curated Excerpts';
+        },
+        openExcerpt(item) {
+          document.getElementById('chrome-title').textContent = `kroma-coffee / ${item.path}`;
+          document.getElementById('chrome-badge').textContent = item.role;
+          document.getElementById('active-role').textContent = item.role;
+          document.getElementById('active-file-path').textContent = item.path;
+          document.getElementById('code-summary').textContent = item.summary;
+          document.getElementById('code-lines-badge').textContent = `Lines ${item.startLine}-${item.endLine}`;
           document.getElementById('track').classList.add('code-active');
-          this._content = content;
-          this._totalLines = content.split('\n').length;
-          this._render(0);
+
+          this._rawLines = item.code.split('\n');
+          this._startLine = item.startLine;
+          this._totalChars = item.code.length;
+          this._lineStarts = [];
+          let acc = 0;
+          for (const l of this._rawLines) {
+            this._lineStarts.push(acc);
+            acc += l.length + 1;
+          }
+          // Pre-build DOM rows once so rAF updates never trigger full regex re-highlighting
+          const body = document.getElementById('code-body');
+          body.innerHTML = '';
+          this._rowEls = this._rawLines.map((_, idx) => {
+            const row = document.createElement('div');
+            row.className = 'code-line';
+            const ln = document.createElement('span');
+            ln.className = 'ln';
+            ln.textContent = String(item.startLine + idx);
+            const codeSpan = document.createElement('span');
+            row.appendChild(ln);
+            row.appendChild(codeSpan);
+            body.appendChild(row);
+            return codeSpan;
+          });
+          this._lastRenderedChars = -1;
+          this._renderAt(0);
         },
-        _render(chars) {
-          const text = this._content.slice(0, chars);
-          const lines = text.split('\n');
-          const pct = this._content.length ? Math.round((chars / this._content.length) * 100) : 100;
-          const done = chars >= this._content.length;
-          document.getElementById('code-progress').textContent = `Line ${lines.length} / ${this._totalLines} (${pct}%)`;
+        _renderAt(chars) {
+          if (chars === this._lastRenderedChars) return;
+          this._lastRenderedChars = chars;
+          const pct = this._totalChars ? Math.round((chars / this._totalChars) * 100) : 100;
+          const done = chars >= this._totalChars;
+          document.getElementById('code-progress').textContent = `${pct}%`;
           document.getElementById('code-bar-fill').style.width = `${pct}%`;
-          const html = lines.map((line, idx) => {
-            const caret = !done && idx === lines.length - 1 ? '<span class="caret"></span>' : '';
-            return `<div class="code-line"><span class="ln">${idx + 1}</span><span>${highlight(line)}${caret}</span></div>`;
-          }).join('');
-          document.getElementById('code-body').innerHTML = html;
+
+          for (let i = 0; i < this._rawLines.length; i += 1) {
+            const lineStart = this._lineStarts[i];
+            const lineText = this._rawLines[i];
+            const localChars = Math.max(0, Math.min(lineText.length, chars - lineStart));
+            const target = this._rowEls[i];
+            if (localChars === 0 && chars < lineStart) {
+              target.innerHTML = '';
+            } else {
+              const isCurrent = !done && chars >= lineStart && chars <= lineStart + lineText.length;
+              const slice = lineText.slice(0, localChars);
+              target.innerHTML = `${highlightLine(slice)}${isCurrent ? '<span class="caret"></span>' : ''}`;
+            }
+          }
         },
-        playTyping(charsPerTick = 2, tickMs = 18) {
+        playTyping(durationMs = 2400) {
           return new Promise((resolve) => {
-            let cur = 0;
-            const total = this._content.length;
-            const timer = window.setInterval(() => {
-              cur = Math.min(cur + charsPerTick, total);
-              this._render(cur);
-              if (cur >= total) {
-                window.clearInterval(timer);
+            const total = this._totalChars;
+            const start = performance.now();
+            const tick = (now) => {
+              const p = Math.min(1, (now - start) / Math.max(1, durationMs));
+              const chars = Math.round(p * total);
+              this._renderAt(chars);
+              if (p < 1) {
+                window.requestAnimationFrame(tick);
+              } else {
+                this._renderAt(total);
                 resolve();
               }
-            }, tickMs);
+            };
+            window.requestAnimationFrame(tick);
           });
         },
       };
