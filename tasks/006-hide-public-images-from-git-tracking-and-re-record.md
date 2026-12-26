@@ -21,5 +21,6 @@ Hide public/images from git tracking and re-record demo videos locally
 
 ## Context / Notes
 - Target files: `.gitignore`, `demo-out/` (gitignored)
+- Deleted `public/` (`public/images/*.jpg`) from disk per user follow-up request
 - Local commits only; do not push to `origin`
 - Dependencies: None
