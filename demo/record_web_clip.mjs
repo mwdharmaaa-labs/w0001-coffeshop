@@ -166,10 +166,10 @@ async function main() {
   await zoomIn(
     page,
     recorder,
-    '[data-testid="cart-drawer"]',
-    IS_LONG ? 1.15 : 1.95,
+    '[data-testid="order-receipt"]',
+    IS_LONG ? 1.15 : 1.0,
     S(680),
-    0.48,
+    0.05,
     IS_LONG ? 'right' : 'center',
   );
   await smoothPause(recorder, S(2400));

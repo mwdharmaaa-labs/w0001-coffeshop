@@ -468,7 +468,18 @@ export const CAMERA_INIT_SCRIPT = () => {
     }
     const scrollHost = getScrollHost();
     if (scrollHost && scrollHost !== zoomPlane && scrollHost.contains(el)) {
-      y -= scrollHost.scrollTop || 0;
+      let inFixed = false;
+      let cur = el;
+      while (cur && cur !== zoomPlane) {
+        if (window.getComputedStyle(cur).position === 'fixed') {
+          inFixed = true;
+          break;
+        }
+        cur = cur.parentElement;
+      }
+      if (!inFixed) {
+        y -= scrollHost.scrollTop || 0;
+      }
     }
     return {
       left: x,
