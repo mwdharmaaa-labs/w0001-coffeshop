@@ -2,7 +2,7 @@
 id: "007"
 title: "Upgrade demo-out videos with 60fps smooth low-angle camera and curated source review"
 type: "feat"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-26"
 updated_at: "2026-12-26"
 ---
