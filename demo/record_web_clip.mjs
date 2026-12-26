@@ -4,6 +4,7 @@ import path from 'node:path';
 import {
   clearCaption,
   clickWithRipple,
+  scrollFullPage,
   setCaption,
   smoothPause,
   waitFrames,
@@ -88,18 +89,20 @@ async function main() {
     everyNthFrame: 1,
   });
 
-  // Hero low-angle landing shot
+  // Hero low-angle landing shot + full-page scroll review
   await setCaption(page, '01 HOME', 'Kroma Coffee specialty roastery and cafe');
-  await smoothPause(1900);
+  await smoothPause(1100);
   markStill('web-01-home');
+  await scrollFullPage(page, { downMs: 1400, stepPause: 420, upMs: 650, returnTop: true });
 
-  // Menu navigation
+  // Menu navigation + full-page scroll review
   await cinematicNavLoop(page, 'menu', '02 MENU', 'Smooth push-in on Menu tab, click, and glide back', () => {
     markStill('web-02a-zoom-menu');
   });
   await page.locator('[data-page="menu"]').waitFor({ state: 'visible' });
-  await smoothPause(1100);
+  await smoothPause(650);
   markStill('web-02-menu');
+  await scrollFullPage(page, { downMs: 1500, stepPause: 420, upMs: 600, returnTop: true });
 
   // Customize drink flow
   await setCaption(page, '03 CUSTOMIZE', 'Focusing on Obsidian Flat White customize control');
@@ -122,13 +125,19 @@ async function main() {
   // Cart & promo flow
   await cinematicNavLoop(page, 'cart', '04 CART', 'Open order drawer with updated item badge');
   await page.locator('[data-testid="cart-drawer"]').waitFor({ state: 'visible' });
-  await page.locator('[data-testid="promo-input"]').fill('KROMA10');
+  await smoothPause(300);
+  await setCaption(page, '04 PROMO', 'Focusing on promo code input and live order summary');
+  await zoomIn(page, '[data-testid="promo-input"]', 1.85, 650, 0.36, 'right');
+  await page.locator('[data-testid="promo-input"]').evaluate((el) => el.focus());
+  await page.locator('[data-testid="promo-input"]').pressSequentially('KROMA10', { delay: 75 });
+  await smoothPause(260);
   await clickWithRipple(page, '[data-testid="apply-promo-btn"]');
   await setCaption(page, '04 PROMO', 'KROMA10 applies 10% discount with live tax recalculation');
   await smoothPause(1150);
   markStill('web-04-cart-promo');
 
   await clickWithRipple(page, '[data-testid="proceed-checkout-btn"]');
+  await zoomOut(page, 600);
   await page.locator('[data-testid="checkout-name-input"]').fill('Alex Rivera');
   await clickWithRipple(page, '[data-testid="confirm-order-btn"]');
   await page.locator('[data-testid="order-receipt"]').waitFor({ state: 'visible' });
@@ -138,26 +147,35 @@ async function main() {
   await page.getByRole('button', { name: 'Continue browsing' }).evaluate((el) => el.click());
   await smoothPause(380);
 
-  // Roasts tab
+  // Roasts tab + full-page scroll review
   await cinematicNavLoop(page, 'roasts', '06 ROASTS', 'Single-origin whole bean roasts catalog');
   await page.locator('[data-page="roasts"]').waitFor({ state: 'visible' });
-  await smoothPause(1100);
+  await smoothPause(650);
   markStill('web-06-roasts');
+  await scrollFullPage(page, { downMs: 1400, stepPause: 420, upMs: 600, returnTop: true });
 
-  // Locations tab + quick reservation
+  // Locations tab + full-page scroll review + quick reservation
   await cinematicNavLoop(page, 'locations', '07 LOCATIONS', 'Reserve a cafe table across flagship spaces');
   await page.locator('[data-page="locations"]').waitFor({ state: 'visible' });
+  await smoothPause(600);
+  await scrollFullPage(page, { downMs: 1300, stepPause: 400, upMs: 600, returnTop: false });
+  await page.locator('[data-testid="reserve-name-input"]').evaluate((el) => {
+    el.scrollIntoView({ behavior: 'instant', block: 'center' });
+  });
+  await waitFrames(page, 2);
   await page.locator('[data-testid="reserve-name-input"]').fill('Samira Chen');
   await clickWithRipple(page, '[data-testid="reserve-submit-btn"]');
   await page.locator('[data-testid="reservation-confirmed"]').waitFor({ state: 'visible' });
-  await smoothPause(1050);
+  await smoothPause(900);
   markStill('web-07-locations');
 
-  // About tab + clean closing hold
+  // About tab + full-page scroll review + clean closing hold
   await cinematicNavLoop(page, 'about', '08 ABOUT', 'Closing the tour with the studio story');
   await page.locator('[data-page="about"]').waitFor({ state: 'visible' });
+  await smoothPause(650);
+  await scrollFullPage(page, { downMs: 1400, stepPause: 420, upMs: 650, returnTop: true });
   await clearCaption(page);
-  await smoothPause(1100);
+  await smoothPause(800);
 
   recording = false;
   await client.send('Page.stopScreencast');

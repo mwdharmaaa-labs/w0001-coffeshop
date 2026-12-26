@@ -444,6 +444,35 @@ export const CAMERA_INIT_SCRIPT = () => {
       if (host) host.scrollTop = 0;
       window.scrollTo({ top: 0, behavior: 'instant' });
     },
+    getScrollMetrics() {
+      const host = getScrollHost();
+      const scrollHeight = host ? host.scrollHeight : document.documentElement.scrollHeight;
+      const clientHeight = host ? host.clientHeight : window.innerHeight;
+      return { scrollHeight, clientHeight, maxScroll: Math.max(0, scrollHeight - clientHeight) };
+    },
+    smoothScrollTo(targetY, durationMs = 1100) {
+      const host = getScrollHost();
+      const startY = host ? host.scrollTop : window.scrollY;
+      const maxY = host
+        ? Math.max(0, host.scrollHeight - host.clientHeight)
+        : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const destY = clamp(targetY, 0, maxY);
+      if (Math.abs(destY - startY) < 4) return Promise.resolve(destY);
+      return new Promise((resolve) => {
+        const start = performance.now();
+        const dur = Math.max(80, durationMs);
+        const step = (now) => {
+          const p = clamp((now - start) / dur, 0, 1);
+          const e = easeInOutCubic(p);
+          const nextY = startY + (destY - startY) * e;
+          if (host) host.scrollTop = nextY;
+          else window.scrollTo({ top: nextY, behavior: 'instant' });
+          if (p < 1) window.requestAnimationFrame(step);
+          else resolve(destY);
+        };
+        window.requestAnimationFrame(step);
+      });
+    },
     focusElement(selector, scale = 1.9, durationMs = 680, verticalBias = 0.46, anchorX = 'center') {
       ensureStage();
       const el = document.querySelector(selector);
