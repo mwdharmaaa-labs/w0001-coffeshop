@@ -17,7 +17,9 @@ const require = createRequire('/work/package.json');
 const { chromium } = require('playwright');
 
 const APP_URL = process.env.APP_URL || 'http://127.0.0.1:4173';
-const OUT_DIR = path.resolve(process.cwd(), 'demo-out');
+const OUT_DIR =
+  process.env.OUT_DIR ||
+  path.resolve(process.cwd(), '../../../mlabpublications', path.basename(process.cwd()), 'yt');
 const FRAMES_DIR = path.join(OUT_DIR, '.frames-web');
 
 async function cinematicNavLoop(page, navId, tag, caption, onZoomMark) {

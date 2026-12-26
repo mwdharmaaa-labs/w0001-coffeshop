@@ -9,7 +9,9 @@ const { chromium } = require('playwright');
 
 const ROOT = process.cwd();
 const STAGE_URL = `file://${path.join(ROOT, 'demo', 'source_stage.html')}`;
-const OUT_DIR = path.join(ROOT, 'demo-out');
+const OUT_DIR =
+  process.env.OUT_DIR ||
+  path.resolve(ROOT, '../../../mlabpublications', path.basename(ROOT), 'yt');
 const FRAMES_DIR = path.join(OUT_DIR, '.frames-source');
 
 // Curated crucial excerpts rendered inside their real surrounding skeleton context.
