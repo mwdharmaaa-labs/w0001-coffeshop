@@ -2,7 +2,7 @@
 id: "008"
 title: "Zoom source code review clip to full-bleed tilted view"
 type: "feat"
-status: "in-progress"
+status: "done"
 created_at: "2026-12-26"
 updated_at: "2026-12-26"
 ---
