@@ -21,7 +21,7 @@ mkdir -p "${PROJECT_DIR}/demo-out/stills" "${PROJECT_DIR}/demo-out/.frames-web" 
 encode_clip() {
   local frames_dir="$1"
   local out_name="$2"
-  echo "[*] Encoding ${out_name} (1920x1080 60fps VP9 WebM)..."
+  echo "[*] Encoding ${out_name} (1920x1080 60fps high-sharpness VP9 WebM from lossless PNG)..."
   docker run --rm \
     -u "$(id -u):$(id -g)" \
     --cpus="${CONTAINER_CPUS}" \
@@ -31,26 +31,25 @@ encode_clip() {
     --entrypoint ffmpeg \
     jrottenberg/ffmpeg:latest \
     -y -f concat -safe 0 -i concat.txt \
-    -vf "scale=1920:1080:flags=lanczos,fps=60,format=yuv420p" \
-    -c:v libvpx-vp9 -crf 24 -b:v 0 -deadline good -cpu-used 2 -row-mt 1 -g 120 \
+    -vf "fps=60,scale=1920:1080:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p" \
+    -c:v libvpx-vp9 -crf 12 -b:v 0 -qmin 0 -qmax 20 -aq-mode 2 \
+    -deadline good -cpu-used 2 -row-mt 1 -tile-columns 2 -g 120 \
+    -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
     -an "/out/${out_name}"
 
   if [ -f "${PROJECT_DIR}/demo-out/${frames_dir}/stills.json" ]; then
-    echo "[*] Extracting crisp PNG stills from ${out_name}..."
-    local pairs
-    pairs="$(python3 -c 'import json,sys; [print(x["name"], x["sec"]) for x in json.load(open(sys.argv[1]))]' "${PROJECT_DIR}/demo-out/${frames_dir}/stills.json")"
-    while read -r name sec; do
-      [ -z "${name}" ] && continue
-      docker run --rm \
-        -u "$(id -u):$(id -g)" \
-        --cpus="${CONTAINER_CPUS}" \
-        --memory="${CONTAINER_MEM_MB}m" \
-        --memory-swap="${CONTAINER_MEM_MB}m" \
-        -v "${PROJECT_DIR}/demo-out":/out \
-        --entrypoint ffmpeg \
-        jrottenberg/ffmpeg:latest \
-        -y -ss "${sec}" -i "/out/${out_name}" -frames:v 1 "/out/stills/${name}.png" >/dev/null 2>&1
-    done <<< "${pairs}"
+    echo "[*] Saving lossless PNG stills from ${frames_dir}..."
+    python3 -c '
+import json, shutil, sys
+from pathlib import Path
+frames_dir = Path(sys.argv[1])
+stills_dir = Path(sys.argv[2])
+for item in json.load(open(frames_dir / "stills.json")):
+    src = item.get("file")
+    if src and (frames_dir / src).is_file():
+        name = item["name"]
+        shutil.copy2(frames_dir / src, stills_dir / f"{name}.png")
+' "${PROJECT_DIR}/demo-out/${frames_dir}" "${PROJECT_DIR}/demo-out/stills"
   fi
 
   docker run --rm \

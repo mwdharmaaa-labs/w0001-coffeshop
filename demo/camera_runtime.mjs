@@ -76,7 +76,6 @@ export const CAMERA_INIT_SCRIPT = () => {
         height: 1080px;
         transform-style: preserve-3d;
         transform-origin: 50% 66%;
-        will-change: transform;
       }
       #lens-laptop-lid {
         position: relative;
@@ -147,7 +146,6 @@ export const CAMERA_INIT_SCRIPT = () => {
         width: 100%;
         height: 100%;
         transform-origin: 0 0;
-        will-change: transform;
       }
       #lens-screen-scroll {
         position: relative;
@@ -288,7 +286,6 @@ export const CAMERA_INIT_SCRIPT = () => {
             width: 1920px;
             height: 1080px;
             transform-origin: 0 0;
-            will-change: transform;
           }
           #lens-screen-scroll {
             position: relative;

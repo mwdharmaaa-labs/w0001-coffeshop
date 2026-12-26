@@ -49,7 +49,6 @@
         height: 1080px;
         transform-style: preserve-3d;
         transform-origin: 50% 56%;
-        will-change: transform;
       }
       .laptop-lid {
         position: relative;
@@ -80,18 +79,16 @@
         align-items: stretch;
         justify-content: stretch;
         background:
-          radial-gradient(ellipse 95% 65% at 50% 10%, rgba(255, 255, 255, 0.055) 0%, transparent 62%),
-          radial-gradient(ellipse 85% 55% at 50% 95%, rgba(255, 255, 255, 0.04) 0%, transparent 68%),
-          linear-gradient(180deg, #121216 0%, #0d0d10 55%, #111115 100%);
-        will-change: transform;
+          radial-gradient(ellipse 95% 65% at 50% 10%, rgba(255, 255, 255, 0.04) 0%, transparent 62%),
+          radial-gradient(ellipse 85% 55% at 50% 95%, rgba(255, 255, 255, 0.03) 0%, transparent 68%),
+          linear-gradient(180deg, #101014 0%, #0b0b0e 55%, #0f0f13 100%);
       }
       .screen-glare {
         position: absolute;
         inset: 0;
         pointer-events: none;
         background:
-          linear-gradient(122deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.012) 26%, transparent 50%),
-          radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.28) 100%);
+          radial-gradient(circle at center, transparent 68%, rgba(0, 0, 0, 0.22) 100%);
       }
       .shell {
         width: 1920px;
@@ -127,7 +124,6 @@
         width: 200%;
         height: 100%;
         transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
-        will-change: transform;
       }
       .track.code-active { transform: translateX(-50%); }
       .pane { width: 50%; height: 100%; padding: 138px 250px 142px; overflow: hidden; display: flex; flex-direction: column; }
@@ -211,10 +207,10 @@
       .code-bar-fill { height: 100%; width: 0%; background: #fafafa; }
       .code-body {
         font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 16.5px;
-        line-height: 1.48;
+        font-size: 17px;
+        line-height: 1.5;
         white-space: pre;
-        color: #e4e4e7;
+        color: #f4f4f5;
         flex: 1;
         overflow: hidden;
         display: flex;
@@ -222,8 +218,8 @@
         justify-content: center;
       }
       .code-body.compact {
-        font-size: 14.5px;
-        line-height: 1.38;
+        font-size: 15px;
+        line-height: 1.4;
       }
       .code-line {
         display: flex;
@@ -236,8 +232,8 @@
         min-height: 20px;
       }
       .code-line.crucial {
-        background: rgba(255, 255, 255, 0.032);
-        box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.42);
+        background: rgba(255, 255, 255, 0.055);
+        box-shadow: inset 2.5px 0 0 rgba(255, 255, 255, 0.72);
       }
       .code-line.skeleton {
         opacity: 0.9;

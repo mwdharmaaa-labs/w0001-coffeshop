@@ -38,9 +38,9 @@ async function main() {
 
   const browser = await chromium.launch({
     headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--force-device-scale-factor=1'],
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--force-device-scale-factor=2'],
   });
-  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
   const page = await context.newPage();
   await page.addInitScript(CAMERA_INIT_SCRIPT);
 
@@ -53,7 +53,11 @@ async function main() {
 
   const markStill = (name) => {
     const last = frames[frames.length - 1];
-    stillMarks.push({ name, sec: last && firstTs !== null ? Number((last.tMs - firstTs) / 1000).toFixed(3) : '0.500' });
+    stillMarks.push({
+      name,
+      sec: last && firstTs !== null ? Number((last.tMs - firstTs) / 1000).toFixed(3) : '0.500',
+      file: last ? last.fileName : null,
+    });
   };
 
   client.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
@@ -61,7 +65,7 @@ async function main() {
     if (!recording) return;
     const tMs = metadata?.timestamp ? metadata.timestamp * 1000 : performance.now();
     if (firstTs === null) firstTs = tMs;
-    const fileName = `f-${String(++seq).padStart(5, '0')}.jpg`;
+    const fileName = `f-${String(++seq).padStart(5, '0')}.png`;
     await writeFile(path.join(FRAMES_DIR, fileName), Buffer.from(data, 'base64'));
     frames.push({ fileName, tMs });
   });
@@ -78,8 +82,7 @@ async function main() {
 
   recording = true;
   await client.send('Page.startScreencast', {
-    format: 'jpeg',
-    quality: 92,
+    format: 'png',
     maxWidth: 1920,
     maxHeight: 1080,
     everyNthFrame: 1,
