@@ -217,26 +217,7 @@ export const CAMERA_INIT_SCRIPT = () => {
         background: rgba(255, 255, 255, 0.18);
       }
       #lens-caption {
-        position: fixed;
-        bottom: 24px;
-        left: 50%;
-        transform: translate(-50%, 10px);
-        opacity: 0;
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        max-width: 82vw;
-        padding: 9px 18px;
-        border-radius: 9999px;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        background: rgba(10, 10, 13, 0.88);
-        backdrop-filter: blur(12px);
-        color: #fafafa;
-        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-        font-size: 13.5px;
-        font-weight: 500;
-        letter-spacing: -0.01em;
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+        display: none !important;
       }
       #lens-caption-tag {
         padding: 3px 9px;
@@ -726,17 +707,10 @@ export const CAMERA_INIT_SCRIPT = () => {
       overlay.appendChild(dot);
       ripples.push({ el: dot, start: performance.now() });
     },
-    setCaption(tag, text) {
-      ensureStage();
-      const el = document.getElementById('lens-caption');
-      const tagEl = document.getElementById('lens-caption-tag');
-      const textEl = document.getElementById('lens-caption-text');
-      if (!el || !tagEl || !textEl) return;
-      tagEl.textContent = tag;
-      textEl.textContent = text;
-      captionState.visible = true;
-      captionState.targetOpacity = 1;
-      captionState.targetY = 0;
+    setCaption() {
+      captionState.visible = false;
+      captionState.targetOpacity = 0;
+      captionState.targetY = 10;
     },
     clearCaption() {
       captionState.visible = false;
