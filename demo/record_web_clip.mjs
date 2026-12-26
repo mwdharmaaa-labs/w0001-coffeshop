@@ -36,7 +36,7 @@ async function cinematicNavLoop(page, recorder, navId, tag, caption, onZoomMark)
   const selector = `[data-nav-target="${navId}"]`;
   await setCaption(page, tag, caption);
   await page.evaluate(() => window.__lensCam.smoothScrollTo(0, 480, 'out'));
-  await zoomIn(page, recorder, selector, IS_LONG ? 4.8 : 3.8, S(850), 0.35, 'center');
+  await zoomIn(page, recorder, selector, IS_LONG ? 4.2 : 3.2, S(850), 0.08, 'center');
   if (onZoomMark) await onZoomMark();
   await clickWithRipple(page, recorder, selector);
   await zoomOut(page, recorder, S(780));

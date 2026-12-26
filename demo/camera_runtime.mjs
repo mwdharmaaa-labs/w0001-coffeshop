@@ -455,10 +455,7 @@ export const CAMERA_INIT_SCRIPT = () => {
     }
     const scrollHost = getScrollHost();
     if (scrollHost && scrollHost !== zoomPlane && scrollHost.contains(el)) {
-      const inSticky = Boolean(el.closest('header, .sticky'));
-      if (!inSticky) {
-        y -= scrollHost.scrollTop || 0;
-      }
+      y -= scrollHost.scrollTop || 0;
     }
     return {
       left: x,
