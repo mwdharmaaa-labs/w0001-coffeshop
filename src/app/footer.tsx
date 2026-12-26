@@ -12,6 +12,13 @@ export function Footer() {
           <p className="mt-1 text-xs text-[#737373]">
             Small-batch specialty roastery and cafe. Roasted fresh daily.
           </p>
+          <p
+            data-testid="site-watermark"
+            className="mt-2.5 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-[0.06em] text-[#525252]"
+          >
+            <span className="h-1 w-1 rounded-full bg-[#111111]/40" aria-hidden="true" />
+            <span>mwdharmaaa</span>
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-4">
           {NAV_ITEMS.map((item) => (

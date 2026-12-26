@@ -92,6 +92,20 @@ async function main() {
   await smoothPause(recorder, S(1200));
   await recorder.saveStill('web-01-home');
   await scrollFullPage(page, recorder, { downMs: S(1150), bottomPause: S(260), returnTop: false });
+  // Spotlight the embedded site watermark in the footer
+  await setCaption(page, '01 WATERMARK', 'Footer attribution watermark: mwdharmaaa');
+  await zoomIn(
+    page,
+    recorder,
+    '[data-testid="site-watermark"]',
+    IS_LONG ? 3.2 : 2.6,
+    S(680),
+    0.72,
+    'left',
+  );
+  await smoothPause(recorder, S(900));
+  await recorder.saveStill('web-01b-footer-watermark');
+  await zoomOut(page, recorder, S(540));
 
   // 02 MENU (snappy scroll + live search interaction on landscape)
   await cinematicNavLoop(page, recorder, 'menu', '02 MENU', 'Explore espresso signatures and seasonal drinks', async () => {

@@ -74,6 +74,20 @@
         border-radius: 9999px;
         padding: 10px 22px;
       }
+      .watermark {
+        position: fixed;
+        left: 24px;
+        bottom: 20px;
+        padding: 5px 12px;
+        border-radius: 9999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(10, 10, 13, 0.72);
+        color: rgba(250, 250, 250, 0.92);
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+      }
       @media (max-width: 1200px) {
         .card {
           padding: 48px 40px;
@@ -98,5 +112,6 @@
         <span class="url">mwdharmaaa.github.io</span>
       </div>
     </main>
+    <div class="watermark" aria-hidden="true">mwdharmaaa</div>
   </body>
 </html>

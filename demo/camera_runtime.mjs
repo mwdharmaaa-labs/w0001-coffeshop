@@ -250,6 +250,24 @@ export const CAMERA_INIT_SCRIPT = () => {
         letter-spacing: 0.08em;
         white-space: nowrap;
       }
+      #lens-watermark {
+        position: fixed;
+        left: 24px;
+        bottom: 20px;
+        z-index: 2147483642;
+        padding: 5px 12px;
+        border-radius: 9999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(10, 10, 13, 0.72);
+        backdrop-filter: blur(8px);
+        color: rgba(250, 250, 250, 0.92);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 12.5px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        pointer-events: none;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      }
     `;
     document.head.appendChild(style);
 
@@ -312,6 +330,7 @@ export const CAMERA_INIT_SCRIPT = () => {
         <span id="lens-caption-tag"></span>
         <span id="lens-caption-text"></span>
       </div>
+      <div id="lens-watermark" aria-hidden="true">mwdharmaaa</div>
       <div id="lens-cursor" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
           <path d="M5 3.5L19.5 11.2L12.6 13.4L10.3 20.5L5 3.5Z" fill="#111111" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round" />
