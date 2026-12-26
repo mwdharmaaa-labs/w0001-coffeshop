@@ -163,15 +163,34 @@ async function main() {
   await clickWithRipple(page, recorder, '[data-testid="confirm-order-btn"]');
   await page.locator('[data-testid="order-receipt"]').waitFor({ state: 'visible' });
   await setCaption(page, '05 CHECKOUT', 'Order confirmed with unique receipt ID');
-  await zoomIn(
-    page,
-    recorder,
-    '[data-testid="order-receipt"]',
-    IS_LONG ? 1.15 : 1.0,
-    S(680),
-    0.05,
-    IS_LONG ? 'right' : 'center',
+  // Exact edge-to-edge crop zoom on Your Order -> Total paid receipt drawer
+  await page.evaluate(
+    ({ isLong }) => {
+      window.__lensCam.focusElement(
+        '[data-testid="order-receipt"]',
+        isLong ? 1.85 : 2.41,
+        isLong ? 680 : 330,
+        0.0,
+        'right',
+      );
+      window.__lensCam.tiltHero(
+        {
+          rigScale: 1,
+          rx: 0,
+          ry: 0,
+          rz: 0,
+          rigX: 0,
+          rigY: 0,
+          screenScale: isLong ? 1.85 : 2.41,
+          tx: isLong ? 1920 - 1920 * 1.85 : 1080 - 1080 * 2.41,
+          ty: 0,
+        },
+        isLong ? 680 : 330,
+      );
+    },
+    { isLong: IS_LONG },
   );
+  await smoothPause(recorder, S(680));
   await smoothPause(recorder, S(2400));
   await recorder.saveStill('web-05-receipt');
   await zoomOut(page, recorder, S(620));
